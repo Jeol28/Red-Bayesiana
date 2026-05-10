@@ -1,0 +1,21 @@
+# CPTs para la red Nublado / Lluvia / Aspersor / Cesped Mojado.
+
+NODO Nublado
+| V=0.5, F=0.5
+
+NODO Lluvia
+PADRES Nublado
+V | V=0.80, F=0.20
+F | V=0.20, F=0.80
+
+NODO Aspersor
+PADRES Nublado
+V | V=0.10, F=0.90
+F | V=0.50, F=0.50
+
+NODO CespedMojado
+PADRES Aspersor, Lluvia
+V, V | V=0.99, F=0.01
+V, F | V=0.90, F=0.10
+F, V | V=0.90, F=0.10
+F, F | V=0.00, F=1.00

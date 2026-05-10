@@ -1,0 +1,12 @@
+# Segundo ejemplo: red de decisión sobre regar el jardín.
+# Demuestra que el motor es genérico y funciona en cualquier dominio.
+#
+# Variables:
+#   Nublado         -> Lluvia
+#   Nublado         -> Aspersor   (si está nublado, es menos probable que se prenda el aspersor)
+#   Lluvia          -> CespedMojado
+#   Aspersor        -> CespedMojado
+Nublado -> Lluvia
+Nublado -> Aspersor
+Lluvia -> CespedMojado
+Aspersor -> CespedMojado
