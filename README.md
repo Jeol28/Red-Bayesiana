@@ -9,7 +9,8 @@ Proyecto 3 — Implementación en Python puro de:
 ## Ejecución rápida
 
 ```bash
-# Menú interactivo con la red de la Alarma (Russell & Norvig)
+# Menú interactivo con la red de Métodos Probabilísticos vista en clase
+# (Rain -> Maintenance -> Train -> Appointment)
 python main.py
 
 # Cargar otra red

@@ -154,7 +154,34 @@ Menú interactivo de `main.py`:
 
 ## 6. Ejemplos incluidos
 
-### 6.1 Red de la Alarma (Russell & Norvig)
+### 6.1 Red de Métodos Probabilísticos vista en clase (ejemplo por defecto)
+
+Archivos: `ejemplos/cs50_estructura.txt`, `ejemplos/cs50_cpts.txt`.
+
+Es el ejemplo presentado en clase (basado en CS50 AI – Harvard).
+Variables con dominios **no binarios**:
+
+- `Rain ∈ {none, light, heavy}`
+- `Maintenance ∈ {yes, no}` (depende de `Rain`)
+- `Train ∈ {on_time, delayed}` (depende de `Rain` y `Maintenance`)
+- `Appointment ∈ {attend, miss}` (depende de `Train`)
+
+Estructura:
+
+```
+Rain ──► Maintenance ──► Train ──► Appointment
+   └────────────────────► Train
+```
+
+Consultas de muestra (calculadas por el motor):
+
+| Consulta                                     | Resultado            |
+|----------------------------------------------|----------------------|
+| `P(Appointment)`                             | attend ≈ 0.836, miss ≈ 0.164 |
+| `P(Appointment | Rain=heavy)`                | attend ≈ 0.747, miss ≈ 0.253 |
+| `P(Rain | Train=delayed)`                    | none ≈ 0.460, light ≈ 0.300, heavy ≈ 0.239 |
+
+### 6.2 Red de la Alarma (Russell & Norvig) — verificación numérica
 
 Archivos: `ejemplos/alarma_estructura.txt`, `ejemplos/alarma_cpts.txt`.
 

@@ -143,11 +143,12 @@ def main() -> None:
         ruta_cpts = sys.argv[2]
         nombre = sys.argv[3] if len(sys.argv) >= 4 else "Red"
     else:
-        # Ejemplo por defecto: Red de la Alarma.
+        # Ejemplo por defecto: Red de Métodos Probabilísticos vista en
+        # clase (Rain -> Maintenance -> Train -> Appointment).
         base = os.path.join(os.path.dirname(__file__), "ejemplos")
-        ruta_estructura = os.path.join(base, "alarma_estructura.txt")
-        ruta_cpts = os.path.join(base, "alarma_cpts.txt")
-        nombre = "Alarma"
+        ruta_estructura = os.path.join(base, "cs50_estructura.txt")
+        ruta_cpts = os.path.join(base, "cs50_cpts.txt")
+        nombre = "MetodosProbabilisticos"
 
     print(f"Cargando red desde:\n  {ruta_estructura}\n  {ruta_cpts}")
     try:

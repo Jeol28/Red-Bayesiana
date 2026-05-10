@@ -40,6 +40,20 @@ def main():
     base = os.path.join(os.path.dirname(__file__), "ejemplos")
 
     ejecutar(
+        "MetodosProbabilisticos",
+        os.path.join(base, "cs50_estructura.txt"),
+        os.path.join(base, "cs50_cpts.txt"),
+        consultas=[
+            # Probabilidad a priori de llegar a la cita.
+            ("Appointment", {}),
+            # Dada lluvia intensa, ¿cuál es la probabilidad de asistir?
+            ("Appointment", {"Rain": "heavy"}),
+            # Dado que el tren llegó tarde, ¿cuánto llovió?
+            ("Rain", {"Train": "delayed"}),
+        ],
+    )
+
+    ejecutar(
         "Alarma",
         os.path.join(base, "alarma_estructura.txt"),
         os.path.join(base, "alarma_cpts.txt"),
