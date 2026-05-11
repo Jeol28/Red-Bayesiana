@@ -2,9 +2,8 @@
 Módulo motor_inferencia
 =======================
 Implementa el algoritmo de Inferencia por Enumeración para Redes
-Bayesianas usando una **enumeración iterativa directa** sobre el
-producto cartesiano de las variables ocultas (no la recursión
-ENUMERATE-ALL del libro).
+Bayesianas usando una enumeración iterativa directa sobre el
+producto cartesiano de las variables ocultas.
 
 Idea
 ----
@@ -33,20 +32,18 @@ Este enfoque:
   término del sumatorio),
 - produce una traza tabular clara: una fila por término del
   sumatorio,
-- evita la indentación creciente y la recursión, que era lo que
-  resultaba poco intuitivo en ENUMERATE-ALL.
+- evita la indentación creciente y la recursión.
 
-El costo computacional es el mismo: O(d^n) en el peor caso, con
-d = tamaño máximo de dominio y n = nº de variables ocultas. Lo
-único que cambia es el control de flujo (bucles vs. recursión).
+El costo computacional es O(d^n) en el peor caso, con
+d = tamaño máximo de dominio y n = nº de variables ocultas.
 """
 
 from __future__ import annotations
 from itertools import product
 from typing import Dict, List, Tuple
 
-from .nodo import Nodo
-from .red_bayesiana import RedBayesiana
+from nodo import Nodo
+from red_bayesiana import RedBayesiana
 
 
 class MotorInferencia:
@@ -217,15 +214,9 @@ class MotorInferencia:
                 ", ".join(f"{n.nombre}={v}" for n, v in zip(ocultas, combo))
                 if ocultas else "(sin ocultas)"
             )
-            self._log(
-                f"  [{idx:>3}] {descripcion_combo}"
-            )
-            self._log(
-                f"        " + " * ".join(factores_str)
-            )
-            self._log(
-                f"        = {termino:.10f}"
-            )
+            self._log(f"  [{idx:>3}] {descripcion_combo}")
+            self._log(f"        " + " * ".join(factores_str))
+            self._log(f"        = {termino:.10f}")
 
             suma += termino
 

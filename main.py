@@ -23,7 +23,8 @@ import os
 import sys
 from typing import Dict
 
-from bayes_net import RedBayesiana, MotorInferencia
+from red_bayesiana import RedBayesiana
+from motor_inferencia import MotorInferencia
 
 
 # ---------------------------------------------------------------------- #

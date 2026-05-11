@@ -19,6 +19,7 @@ self.padres, y el valor es otro diccionario {valor_nodo: probabilidad}.
 from __future__ import annotations
 from typing import Dict, List, Tuple
 
+
 class Nodo:
     """Representa una variable aleatoria discreta en una Red Bayesiana."""
 

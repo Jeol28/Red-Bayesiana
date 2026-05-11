@@ -10,8 +10,8 @@ dirigido acíclico (DAG). Provee métodos para:
 - obtener un orden topológico necesario para la inferencia.
 
 Las relaciones entre nodos (arcos) se representan directamente en las
-listas nodo.padres y nodo.hijos de cada Nodo, sin una clase Arco
-separada, ya que no se necesita ningún comportamiento ni dato adicional
+listas nodo.padres y nodo.hijos de cada Nodo, sin una clase separada,
+ya que no se necesita ningún comportamiento ni dato adicional
 asociado al arco en sí.
 """
 
@@ -19,7 +19,7 @@ from __future__ import annotations
 from typing import Dict, List, Tuple
 import os
 
-from .nodo import Nodo
+from nodo import Nodo
 
 
 class RedBayesiana:
