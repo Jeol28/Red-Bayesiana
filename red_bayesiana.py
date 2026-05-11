@@ -2,7 +2,7 @@
 Módulo red_bayesiana
 ====================
 Define la clase RedBayesiana, que agrupa los nodos formando un grafo
-dirigido acíclico (DAG). Provee métodos para:
+dirigido acíclico. Provee métodos para:
 
 - cargar la red completa (estructura y tablas de probabilidad) desde
   un único archivo de texto,

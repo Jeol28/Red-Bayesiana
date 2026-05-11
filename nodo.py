@@ -57,7 +57,7 @@ class Nodo:
             self.hijos.append(hijo)
 
     def es_raiz(self) -> bool:
-        """Indica si el nodo no tiene padres (es raíz del DAG)."""
+        """Indica si el nodo no tiene padres (es raíz del grafo dirigido acíclico)."""
         return len(self.padres) == 0
 
     # ------------------------------------------------------------------ #
