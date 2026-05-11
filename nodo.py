@@ -24,25 +24,30 @@ class Nodo:
     """Representa una variable aleatoria discreta en una Red Bayesiana."""
 
     def __init__(self, nombre: str, valores: List[str] | None = None):
-        # Identificador único del nodo dentro de la red.
         self.nombre: str = nombre
-        # Lista de estados/valores que puede tomar la variable.
-        # Si no se especifican, se irán deduciendo a partir de las filas
-        # de la tabla de probabilidad durante la carga. Mantenerla vacía
-        # evita contaminar dominios no binarios con valores por defecto.
+        """Identificador único del nodo dentro de la red."""
+
         self.valores: List[str] = list(valores) if valores is not None else []
-        # Bandera que indica si los valores fueron declarados explícitamente
-        # por el usuario (vía 'valores=...'). En ese caso son inmutables
-        # y se valida que la tabla de probabilidad solo use esos valores.
+        """Lista de estados/valores que puede tomar la variable.
+        Si no se especifican, se irán deduciendo a partir de las filas
+        de la tabla de probabilidad durante la carga. Mantenerla vacía
+        evita contaminar dominios no binarios con valores por defecto."""
+
         self.dominio_explicito: bool = valores is not None
-        # Padres y hijos se mantienen como listas para preservar el orden de
-        # inserción, lo cual es importante porque la tabla de probabilidad
-        # depende del orden de los padres.
+        """Bandera que indica si los valores fueron declarados explícitamente
+        por el usuario (vía 'valores=...'). En ese caso son inmutables
+        y se valida que la tabla de probabilidad solo use esos valores."""
+
         self.padres: List["Nodo"] = []
+        """Lista de nodos padre. Se mantiene ordenada por orden de inserción
+        porque la tabla de probabilidad depende del orden de los padres."""
+
         self.hijos: List["Nodo"] = []
-        # Tabla de probabilidad condicional.
-        # Estructura: { tupla_valores_padres : { valor_nodo : probabilidad } }
+        """Lista de nodos hijo. Se mantiene ordenada por orden de inserción."""
+
         self.tabla: Dict[Tuple[str, ...], Dict[str, float]] = {}
+        """Tabla de probabilidad condicional.
+        Estructura: { tupla_valores_padres : { valor_nodo : probabilidad } }"""
 
     # ------------------------------------------------------------------ #
     # Manipulación de la estructura
