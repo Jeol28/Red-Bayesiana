@@ -8,14 +8,13 @@ inferencia exacta por enumeración sobre Redes Bayesianas discretas.
 ## Tabla de contenidos
 
 1. [Estructura del proyecto](#1-estructura-del-proyecto)
-2. [Base teórica](#2-base-teórica)
-3. [Formato del archivo de red](#3-formato-del-archivo-de-red)
-4. [Clases](#4-clases)
-   - [Nodo](#41-nodo)
-   - [RedBayesiana](#42-redbayesiana)
-   - [MotorInferencia](#43-motorinferencia)
-5. [Uso desde la línea de comandos](#5-uso-desde-la-línea-de-comandos)
-6. [Redes de ejemplo](#6-redes-de-ejemplo)
+2. [Formato del archivo de red](#2-formato-del-archivo-de-red)
+3. [Clases](#3-clases)
+   - [Nodo](#31-nodo)
+   - [RedBayesiana](#32-redbayesiana)
+   - [MotorInferencia](#33-motorinferencia)
+4. [Uso desde la línea de comandos](#4-uso-desde-la-línea-de-comandos)
+5. [Redes de ejemplo](#5-redes-de-ejemplo)
 
 ---
 
@@ -39,51 +38,8 @@ del grafo como las tablas de probabilidad de todos sus nodos.
 
 ---
 
-## 2. Base teórica
 
-Una **Red Bayesiana** es un grafo dirigido acíclico donde cada nodo representa una
-variable aleatoria discreta y cada arco codifica una dependencia condicional directa.
-La probabilidad conjunta de todas las variables se factoriza como:
-
-```
-P(x1, ..., xn) = ∏ᵢ  P(xᵢ | padres(Xᵢ))
-```
-
-El **algoritmo de inferencia por enumeración** calcula `P(X | e)` de forma exacta
-marginalizando las variables ocultas Y:
-
-```
-P(X=x | e) = α · Σ_y  P(X=x, e, Y=y)
-```
-
-donde cada término del sumatorio se obtiene como el producto de todos los factores
-de la red evaluados en la asignación completa `{X=x} ∪ e ∪ {Y=y}`.
-
-### Pseudocódigo (versión iterativa implementada)
-
-```
-INFERENCIA-POR-ENUMERACIÓN(X, e, red):
-    orden   ← orden topológico de la red
-    ocultas ← nodos que no son X ni están en e
-    para cada valor x del dominio de X:
-        Q(x) ← 0
-        para cada combinación y del producto cartesiano
-               de los dominios de las variables ocultas:
-            a       ← {X=x} ∪ e ∪ {Y=y}           # asignación completa
-            término ← ∏_{Xᵢ en orden}  P(a[Xᵢ] | padres(Xᵢ) según a)
-            Q(x)    ← Q(x) + término
-    devolver normalizar(Q)
-```
-
-Cada iteración del bucle interior corresponde exactamente a un término del sumatorio,
-lo que produce un detalle tabular claro y auditable.
-
-**Costo computacional**: O(d^h) con `d` = tamaño máximo de dominio y `h` = número
-de variables ocultas. Solo es viable para redes pequeñas o consultas con pocas ocultas.
-
----
-
-## 3. Formato del archivo de red
+## 2. Formato del archivo de red
 
 ### Palabras clave reconocidas
 
@@ -135,9 +91,9 @@ F | V=0.2, F=0.8
 
 ---
 
-## 4. Clases
+## 3. Clases
 
-### 4.1 Nodo
+### 3.1 Nodo
 
 **Archivo**: `nodo.py`
 
@@ -182,7 +138,7 @@ nodo.es_raiz() -> bool
 
 ---
 
-### 4.2 RedBayesiana
+### 3.2 RedBayesiana
 
 **Archivo**: `red_bayesiana.py`
 
@@ -252,7 +208,7 @@ Devuelve el número total de arcos de la red.
 
 ---
 
-### 4.3 MotorInferencia
+### 3.3 MotorInferencia
 
 **Archivo**: `motor_inferencia.py`
 
@@ -310,7 +266,7 @@ Devuelve el detalle completo de la última consulta como texto. Contiene:
 
 ---
 
-## 5. Uso desde la línea de comandos
+## 4. Uso desde la línea de comandos
 
 ```bash
 python main.py [ruta_red.txt]
@@ -335,7 +291,7 @@ distribución posterior.
 
 ---
 
-## 6. Redes de ejemplo
+## 5. Redes de ejemplo
 
 ### clase.txt — Red del curso
 
