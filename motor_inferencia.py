@@ -1,31 +1,39 @@
 """
 Módulo motor_inferencia
 =======================
-Implementa la Inferencia por Enumeración para Redes Bayesianas.
+Implementa el algoritmo de Inferencia por Enumeración para Redes
+Bayesianas usando una enumeración iterativa directa sobre el
+producto cartesiano de las variables ocultas.
 
-¿Cómo funciona?
----------------
-Queremos saber qué tan probable es cada valor de una variable
-dado lo que ya observamos (la evidencia).
+Idea
+----
+Dada una variable de consulta X, una evidencia e y la red Bayesiana,
+queremos calcular:
 
-Para eso, el motor considera todas las combinaciones posibles
-de las variables que no conocemos (las ocultas) y suma las
-probabilidades de cada escenario compatible con la evidencia.
+    P(X=x | e) = α * Σ_y  P(X=x, e, Y=y)
 
-Al final, los valores obtenidos se normalizan para que sumen 1
-y así obtener la distribución de probabilidad buscada.
+donde Y son las variables ocultas y la probabilidad conjunta se
+factoriza usando la red:
 
-Pasos principales:
+    P(x1,...,xn) = Π_i  P(xi | padres(Xi))
 
-    para cada valor posible de la variable de consulta:
-        recorrer todas las combinaciones de las variables ocultas
-            asignar un valor a cada variable de la red
-            multiplicar las probabilidades de cada nodo dadas sus asignaciones
-            acumular ese producto
-    normalizar los acumulados y devolver el resultado
+Algoritmo (forma iterativa):
 
-La versión iterativa evita la recursión y hace que cada paso
-del cálculo sea fácil de seguir en el detalle.
+    para cada valor x de X:
+        Q(x) <- 0
+        para cada combinación y de las variables ocultas:
+            asignación a <- {X=x} ∪ e ∪ {Y=y}
+            término       <- Π_i  P(a[Xi] | padres(Xi) según a)
+            Q(x)          <- Q(x) + término
+    devolver normalizar(Q)
+
+Este enfoque:
+- es plano y fácil de auditar (cada iteración corresponde a un
+  término del sumatorio),
+- produce un detalle tabular claro: una fila por término del
+  sumatorio,
+- evita la indentación creciente y la recursión.
+
 """
 
 from __future__ import annotations
@@ -37,7 +45,7 @@ from red_bayesiana import RedBayesiana
 
 
 class MotorInferencia:
-    """Calcula probabilidades en una Red Bayesiana por enumeración de casos."""
+    """Motor de inferencia exacta por enumeración (versión iterativa)."""
 
     def __init__(self, red: RedBayesiana, generar_detalle: bool = True):
         """Red Bayesiana sobre la que se realizan las consultas."""
@@ -50,7 +58,7 @@ class MotorInferencia:
         self.detalle: List[str] = []
 
     # ------------------------------------------------------------------ #
-    # Consulta principal
+    # API principal
     # ------------------------------------------------------------------ #
     def consultar(
         self, variable: str, evidencia: Dict[str, str]
@@ -63,7 +71,7 @@ class MotorInferencia:
             variable:   nombre del nodo de consulta.
             evidencia:  diccionario {nombre_nodo: valor_observado}.
         """
-        # ---------------- Verificar que los datos de entrada sean válidos ----------------
+        # ---------------- Validaciones básicas ----------------
         if variable not in self.red.nodos:
             raise KeyError(f"La variable de consulta '{variable}' no existe en la red.")
         if variable in evidencia:
@@ -81,14 +89,14 @@ class MotorInferencia:
                 )
 
         nodo_consulta = self.red.nodos[variable]
-        orden = self.red.orden_topologico()  # padres siempre antes que hijos
+        orden = self.red.orden_topologico()  # garantiza padres antes que hijos
 
-        # Las ocultas son todas las variables que no son la consulta ni la evidencia.
+        # Identificar variables ocultas: ni la consulta ni la evidencia.
         ocultas: List[Nodo] = [
             n for n in orden if n.nombre != variable and n.nombre not in evidencia
         ]
 
-        # ---------------- Encabezado del detalle ----------------
+        # ---------------- Encabezado de detalle ----------------
         self.detalle = []
         self._escribir("=== Inferencia por Enumeración (iterativa) ===")
         self._escribir(f"Variable de consulta : {variable}  (dominio={nodo_consulta.valores})")
@@ -108,7 +116,8 @@ class MotorInferencia:
         else:
             self._escribir("Variables ocultas    : (ninguna)")
 
-        # ---------------- Acumular un valor por cada estado posible de la consulta ----------------
+        # ---------------- Cálculo principal ----------------
+        # Q(x) sin normalizar, para cada valor x de la variable de consulta.
         Q: Dict[str, float] = {}
         for valor_x in nodo_consulta.valores:
             self._escribir("")
@@ -122,7 +131,7 @@ class MotorInferencia:
             )
             self._escribir(f"  >> Q({variable}={valor_x}) = {Q[valor_x]:.10f}")
 
-        # ---------------- Normalizar para que los valores sumen 1 ----------------
+        # ---------------- Normalización ----------------
         total = sum(Q.values())
         if total == 0:
             raise ZeroDivisionError(
@@ -133,20 +142,20 @@ class MotorInferencia:
 
         self._escribir("")
         self._escribir("────── Normalización ──────")
-        self._escribir(f"  Suma de Q = {total:.10f}")
-        self._escribir(f"  Factor de normalización α = 1 / {total:.10f} = {alpha:.10f}")
-        self._escribir(f"Distribución final P({variable} | evidencia):")
+        self._escribir(f"  Σ_x Q({variable}=x) = {total:.10f}")
+        self._escribir(f"  α = 1 / {total:.10f} = {alpha:.10f}")
+        self._escribir(f"Distribución posterior P({variable} | evidencia):")
         for v, p in distribucion.items():
             self._escribir(f"  P({variable}={v} | e) = {p:.6f}")
 
         return distribucion
 
     def obtener_detalle(self) -> str:
-        """Devuelve el detalle completo de la última consulta como texto."""
+        """Devuelve el detalle acumulado de la última consulta."""
         return "\n".join(self.detalle)
 
     # ------------------------------------------------------------------ #
-    # Suma de todos los escenarios posibles para un valor de la consulta
+    # Núcleo iterativo: suma de términos del sumatorio
     # ------------------------------------------------------------------ #
     def _sumar_terminos(
         self,
@@ -157,31 +166,34 @@ class MotorInferencia:
         orden: List[Nodo],
     ) -> float:
         """
-        Recorre todas las combinaciones de valores de las variables ocultas
-        y acumula la probabilidad de cada escenario completo.
+        Suma todos los términos del sumatorio Σ_y P(X=x, e, Y=y),
+        recorriendo iterativamente el producto cartesiano de los
+        dominios de las variables ocultas.
 
-        Cada escenario asigna un valor a todas las variables de la red y
-        multiplica las probabilidades de cada nodo según esa asignación.
+        Para cada combinación construye una asignación completa y
+        calcula el producto de las probabilidades condicionales de
+        cada nodo dadas las asignaciones a sus padres (factorización
+        de la red Bayesiana).
         """
-        # Generar todas las combinaciones posibles de las variables ocultas.
-        # Si no hay ocultas, hay un único escenario con asignación vacía.
+        # Combinaciones: lista de tuplas con un valor por cada oculta,
+        # en el mismo orden que 'ocultas'.
         if ocultas:
             dominios = [n.valores for n in ocultas]
             combinaciones = list(product(*dominios))
         else:
+            # Sin ocultas: una única "combinación vacía".
             combinaciones = [tuple()]
 
         suma = 0.0
         for idx, combo in enumerate(combinaciones, start=1):
-            # 1) Armar el escenario: asignar un valor a cada variable de la red.
+            # 1) Construir la asignación completa de todas las variables.
             asignacion: Dict[str, str] = {variable: valor_x}
             asignacion.update(evidencia)
             for nodo_oculta, val in zip(ocultas, combo):
                 asignacion[nodo_oculta.nombre] = val
 
-            # 2) Multiplicar las probabilidades de todos los nodos en este escenario.
-            #    Se recorre en orden topológico para que cada nodo encuentre
-            #    los valores de sus padres ya definidos en la asignación.
+            # 2) Calcular el término conjunto como producto de factores.
+            #    Recorremos en orden topológico para una lectura clara.
             factores_str: List[str] = []
             termino = 1.0
             for nodo in orden:
@@ -198,7 +210,7 @@ class MotorInferencia:
                     cond = ""
                 factores_str.append(f"P({nodo.nombre}={v}{cond})={p:.4f}")
 
-            # 3) Escribir este escenario en el detalle.
+            # 3) Escribir el término.
             descripcion_combo = (
                 ", ".join(f"{n.nombre}={v}" for n, v in zip(ocultas, combo))
                 if ocultas else "(sin ocultas)"
