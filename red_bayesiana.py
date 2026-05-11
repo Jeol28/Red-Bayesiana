@@ -17,7 +17,8 @@ asociado al arco en sí.
 Formato del archivo de red
 ---------------------------
 Cada nodo se declara una única vez con un bloque NODO. La estructura
-(quién es padre de quién) se declara dentro del mismo bloque con PADRES:
+(quién es padre de quién) se declara dentro del mismo bloque con PADRES.
+Los padres deben aparecer en el archivo antes que sus hijos:
 
     NODO Rain valores=none, light, heavy
     | none=0.7, light=0.2, heavy=0.1
@@ -44,21 +45,23 @@ class RedBayesiana:
     # ------------------------------------------------------------------ #
     # Construcción de la red
     # ------------------------------------------------------------------ #
-    def obtener_o_crear_nodo(
-        self, nombre: str, valores: List[str] | None = None
-    ) -> Nodo:
-        """Devuelve el nodo con el nombre dado, creándolo si no existe."""
+    def crear_nodo(self, nombre: str, valores: List[str]) -> Nodo:
+        """Crea un nodo nuevo. Lanza ValueError si el nombre ya fue declarado."""
+        if nombre in self.nodos:
+            raise ValueError(f"El nodo '{nombre}' ya fue declarado.")
+        self.nodos[nombre] = Nodo(nombre, valores)
+        return self.nodos[nombre]
+
+    def obtener_nodo(self, nombre: str) -> Nodo:
+        """Devuelve un nodo existente. Lanza KeyError si no existe."""
         if nombre not in self.nodos:
-            self.nodos[nombre] = Nodo(nombre, valores)
-        elif valores is not None:
-            nodo = self.nodos[nombre]
-            nodo.valores = list(valores)
+            raise KeyError(f"El nodo '{nombre}' no existe en la red.")
         return self.nodos[nombre]
 
     def agregar_arco(self, nombre_padre: str, nombre_hijo: str) -> None:
-        """Crea (si hace falta) los nodos y registra la dependencia padre -> hijo."""
-        padre = self.obtener_o_crear_nodo(nombre_padre)
-        hijo = self.obtener_o_crear_nodo(nombre_hijo)
+        """Registra la dependencia padre -> hijo. Ambos nodos deben existir."""
+        padre = self.obtener_nodo(nombre_padre)
+        hijo = self.obtener_nodo(nombre_hijo)
         padre.agregar_hijo(hijo)
         hijo.agregar_padre(padre)
 
@@ -72,10 +75,9 @@ class RedBayesiana:
     def cargar_red(self, ruta_archivo: str) -> None:
         """Carga la red completa desde un único archivo de texto.
 
-        Cada nodo se define con un bloque NODO e incluye obligatoriamente
-        'valores='. Sus padres se declaran con PADRES dentro del mismo bloque,
-        lo que registra los arcos al mismo tiempo. Cada nodo se crea una
-        única vez cuando se encuentra su bloque.
+        Cada nodo se define con un bloque NODO con 'valores=' obligatorio.
+        Sus padres se declaran con PADRES dentro del mismo bloque.
+        Los padres deben aparecer en el archivo antes que sus hijos.
         """
         if not os.path.isfile(ruta_archivo):
             raise FileNotFoundError(f"Archivo no encontrado: {ruta_archivo}")
@@ -112,7 +114,7 @@ class RedBayesiana:
                 nombre_nodo = resto[:idx].strip()
                 lista_valores = resto[idx + len("valores="):].strip()
                 valores: List[str] = [v.strip() for v in lista_valores.split(",") if v.strip()]
-                nodo_actual = self.obtener_o_crear_nodo(nombre_nodo, valores)
+                nodo_actual = self.crear_nodo(nombre_nodo, valores)
                 padres_declarados = None
                 continue
 
@@ -127,8 +129,12 @@ class RedBayesiana:
                 contenido = tokens_inicio[1] if len(tokens_inicio) > 1 else ""
                 padres_declarados = [p.strip() for p in contenido.split(",") if p.strip()]
                 for np in padres_declarados:
-                    if self.obtener_o_crear_nodo(np) not in nodo_actual.padres:
-                        self.agregar_arco(np, nodo_actual.nombre)
+                    if np not in self.nodos:
+                        raise ValueError(
+                            f"Línea {nro}: el padre '{np}' no ha sido declarado. "
+                            f"Los padres deben aparecer antes que sus hijos."
+                        )
+                    self.agregar_arco(np, nodo_actual.nombre)
                 continue
 
             # ------------------------------------------------------ #
