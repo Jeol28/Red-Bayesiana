@@ -134,7 +134,7 @@ class MotorInferencia:
         total = sum(Q.values())
         if total == 0:
             raise ZeroDivisionError(
-                "La probabilidad total es cero: revise la evidencia y las CPTs."
+                "La probabilidad total es cero: revise la evidencia y las tablas de probabilidad."
             )
         alpha = 1.0 / total
         distribucion = {v: p * alpha for v, p in Q.items()}

@@ -8,12 +8,12 @@ red en formato texto y realizar consultas de inferencia por enumeración.
 Uso:
     python main.py [estructura.txt probabilidades.txt]
 
-Si no se pasan argumentos, se utiliza el ejemplo de la Alarma incluido
+Si no se pasan argumentos, se utiliza el ejemplo de clase incluido
 en la carpeta 'ejemplos/'. El programa entra en un menú interactivo
 donde el usuario puede:
 
   1) Mostrar la estructura de la red.
-  2) Mostrar las tablas de probabilidad condicional (CPTs).
+  2) Mostrar las tablas de probabilidad condicional.
   3) Realizar una consulta P(X | evidencia) con traza completa.
   4) Cargar otra red.
   0) Salir.
@@ -31,7 +31,7 @@ from motor_inferencia import MotorInferencia
 # Carga de red
 # ---------------------------------------------------------------------- #
 def cargar_red(ruta_estructura: str, ruta_cpts: str) -> RedBayesiana:
-    """Crea una RedBayesiana y carga estructura + CPTs desde los archivos."""
+    """Crea una RedBayesiana y carga estructura + probabilidades desde los archivos."""
     red = RedBayesiana()
     red.cargar_estructura(ruta_estructura)
     red.cargar_cpts(ruta_cpts)
@@ -44,7 +44,7 @@ def cargar_red(ruta_estructura: str, ruta_cpts: str) -> RedBayesiana:
 def leer_evidencia(red: RedBayesiana, variable_consulta: str) -> Dict[str, str]:
     """Solicita por consola la evidencia para la inferencia."""
     print("\nIngrese la evidencia en formato 'Nodo=Valor' separada por comas.")
-    print("Por ejemplo: JuanLlama=V, MariaLlama=V")
+    print("Por ejemplo: Rain=heavy, Train=delayed")
     print("Deje vacío si no hay evidencia.")
     print("Nodos disponibles (excluyendo la variable de consulta):")
     for nombre, nodo in red.nodos.items():
@@ -121,7 +121,7 @@ def menu(red: RedBayesiana) -> RedBayesiana:
             realizar_consulta(red)
         elif opcion == "4":
             est = input("Ruta del archivo de estructura> ").strip()
-            cpt = input("Ruta del archivo de CPTs> ").strip()
+            cpt = input("Ruta del archivo de probabilidades> ").strip()
             try:
                 red = cargar_red(est, cpt)
                 print(f"[OK] Red cargada con {len(red.nodos)} nodos.")

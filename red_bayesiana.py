@@ -6,7 +6,7 @@ dirigido acíclico (DAG). Provee métodos para:
 
 - cargar la estructura desde un archivo de texto,
 - cargar las tablas de probabilidad condicional desde otro archivo,
-- mostrar la estructura y las CPTs en formato texto,
+- mostrar la estructura y las tablas de probabilidad en formato texto,
 - obtener un orden topológico necesario para la inferencia.
 
 Las relaciones entre nodos (arcos) se representan directamente en las
@@ -96,7 +96,7 @@ class RedBayesiana:
     def cargar_cpts(self, ruta_archivo: str) -> None:
         """Carga las tablas de probabilidad condicional desde un archivo."""
         if not os.path.isfile(ruta_archivo):
-            raise FileNotFoundError(f"Archivo de CPTs no encontrado: {ruta_archivo}")
+            raise FileNotFoundError(f"Archivo de probabilidades no encontrado: {ruta_archivo}")
 
         with open(ruta_archivo, "r", encoding="utf-8") as f:
             lineas = f.readlines()
@@ -215,7 +215,7 @@ class RedBayesiana:
                 continue
 
             raise ValueError(
-                f"Línea {nro} del archivo de CPTs no se pudo interpretar: '{linea_cruda.rstrip()}'"
+                f"Línea {nro} del archivo de probabilidades no se pudo interpretar: '{linea_cruda.rstrip()}'"
             )
 
         # Validación final: cada nodo debe tener todas las combinaciones
@@ -301,7 +301,7 @@ class RedBayesiana:
         return "\n".join(lineas)
 
     def mostrar_cpts(self) -> str:
-        """Devuelve una descripción textual de todas las CPTs de la red."""
+        """Devuelve una descripción textual de todas las tablas de probabilidad de la red."""
         lineas: List[str] = []
         lineas.append("=== Tablas de Probabilidad Condicional ===")
         for nodo in self.orden_topologico():
