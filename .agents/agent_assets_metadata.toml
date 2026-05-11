@@ -6,3 +6,9 @@ id = "67_0fOjq1Ve-pTNIe7z6d"
 uri = "file://DOCUMENTACION.md"
 type = "text"
 title = "DOCUMENTACION.md"
+
+[[outputs]]
+id = "ht_lauhuj9BqFyS3JN4iO"
+uri = "file://README.md"
+type = "text"
+title = "README.md"
