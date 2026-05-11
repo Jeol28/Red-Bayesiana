@@ -27,13 +27,6 @@ Algoritmo (forma iterativa):
             Q(x)          <- Q(x) + término
     devolver normalizar(Q)
 
-Este enfoque:
-- es plano y fácil de auditar (cada iteración corresponde a un
-  término del sumatorio),
-- produce un detalle tabular claro: una fila por término del
-  sumatorio,
-- evita la indentación creciente y la recursión.
-
 """
 
 from __future__ import annotations
