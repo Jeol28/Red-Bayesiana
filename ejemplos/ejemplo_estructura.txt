@@ -1,5 +1,4 @@
 # Red Bayesiana del ejemplo de Métodos Probabilísticos visto en clase
-# (CS50 AI - Harvard, https://cs50.harvard.edu/ai/2020/notes/2/).
 #
 # Variables:
 #   Rain         (none, light, heavy)
