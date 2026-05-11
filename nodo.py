@@ -9,11 +9,11 @@ Cada Nodo conoce:
 - los valores (estados) que puede tomar,
 - la lista de nodos padres (predecesores directos),
 - la lista de nodos hijos (sucesores directos),
-- su Tabla de Probabilidad Condicional (CPT).
+- su Tabla de Probabilidad Condicional.
 
-La CPT se almacena como un diccionario donde la clave es una tupla
-con los valores de los padres en el mismo orden que aparecen en
-self.padres, y el valor es otro diccionario {valor_nodo: probabilidad}.
+La tabla de probabilidad se almacena como un diccionario donde la clave
+es una tupla con los valores de los padres en el mismo orden que aparecen
+en self.padres, y el valor es otro diccionario {valor_nodo: probabilidad}.
 """
 
 from __future__ import annotations
@@ -28,21 +28,21 @@ class Nodo:
         self.nombre: str = nombre
         # Lista de estados/valores que puede tomar la variable.
         # Si no se especifican, se irán deduciendo a partir de las filas
-        # de la CPT durante la carga. Mantenerla vacía evita contaminar
-        # dominios no binarios con valores por defecto.
+        # de la tabla de probabilidad durante la carga. Mantenerla vacía
+        # evita contaminar dominios no binarios con valores por defecto.
         self.valores: List[str] = list(valores) if valores is not None else []
         # Bandera que indica si los valores fueron declarados explícitamente
         # por el usuario (vía 'valores=...'). En ese caso son inmutables
-        # y se valida que la CPT solo use esos valores.
+        # y se valida que la tabla de probabilidad solo use esos valores.
         self.dominio_explicito: bool = valores is not None
         # Padres y hijos se mantienen como listas para preservar el orden de
-        # inserción, lo cual es importante porque la CPT depende del orden
-        # de los padres.
+        # inserción, lo cual es importante porque la tabla de probabilidad
+        # depende del orden de los padres.
         self.padres: List["Nodo"] = []
         self.hijos: List["Nodo"] = []
-        # Tabla de probabilidad condicional (CPT).
+        # Tabla de probabilidad condicional.
         # Estructura: { tupla_valores_padres : { valor_nodo : probabilidad } }
-        self.cpt: Dict[Tuple[str, ...], Dict[str, float]] = {}
+        self.tabla: Dict[Tuple[str, ...], Dict[str, float]] = {}
 
     # ------------------------------------------------------------------ #
     # Manipulación de la estructura
@@ -62,7 +62,7 @@ class Nodo:
         return len(self.padres) == 0
 
     # ------------------------------------------------------------------ #
-    # Manipulación de la CPT
+    # Manipulación de la tabla de probabilidad
     # ------------------------------------------------------------------ #
     def set_probabilidad(
         self, valores_padres: Tuple[str, ...], distribucion: Dict[str, float]
@@ -83,26 +83,26 @@ class Nodo:
                 f"La distribución para el nodo '{self.nombre}' con padres "
                 f"{valores_padres} suma {suma}, debe sumar 1."
             )
-        self.cpt[tuple(valores_padres)] = dict(distribucion)
+        self.tabla[tuple(valores_padres)] = dict(distribucion)
 
     def probabilidad(self, valor: str, valores_padres: Tuple[str, ...]) -> float:
         """
         Devuelve P(self = valor | padres = valores_padres).
 
-        Lanza KeyError si la combinación no se encuentra en la CPT.
+        Lanza KeyError si la combinación no se encuentra en la tabla.
         """
         clave = tuple(valores_padres)
-        if clave not in self.cpt:
+        if clave not in self.tabla:
             raise KeyError(
-                f"No existe entrada en la CPT del nodo '{self.nombre}' "
+                f"No existe entrada en la tabla de probabilidad del nodo '{self.nombre}' "
                 f"para la configuración de padres {clave}."
             )
-        if valor not in self.cpt[clave]:
+        if valor not in self.tabla[clave]:
             raise KeyError(
-                f"El valor '{valor}' no está definido en la CPT del nodo "
+                f"El valor '{valor}' no está definido en la tabla de probabilidad del nodo "
                 f"'{self.nombre}' para padres {clave}."
             )
-        return self.cpt[clave][valor]
+        return self.tabla[clave][valor]
 
     # ------------------------------------------------------------------ #
     # Representación textual

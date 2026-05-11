@@ -30,11 +30,11 @@ from motor_inferencia import MotorInferencia
 # ---------------------------------------------------------------------- #
 # Carga de red
 # ---------------------------------------------------------------------- #
-def cargar_red(ruta_estructura: str, ruta_cpts: str) -> RedBayesiana:
+def cargar_red(ruta_estructura: str, ruta_probabilidades: str) -> RedBayesiana:
     """Crea una RedBayesiana y carga estructura + probabilidades desde los archivos."""
     red = RedBayesiana()
     red.cargar_estructura(ruta_estructura)
-    red.cargar_cpts(ruta_cpts)
+    red.cargar_probabilidades(ruta_probabilidades)
     return red
 
 
@@ -116,14 +116,14 @@ def menu(red: RedBayesiana) -> RedBayesiana:
             print(red.mostrar_estructura())
         elif opcion == "2":
             print()
-            print(red.mostrar_cpts())
+            print(red.mostrar_probabilidades())
         elif opcion == "3":
             realizar_consulta(red)
         elif opcion == "4":
             est = input("Ruta del archivo de estructura> ").strip()
-            cpt = input("Ruta del archivo de probabilidades> ").strip()
+            prob = input("Ruta del archivo de probabilidades> ").strip()
             try:
-                red = cargar_red(est, cpt)
+                red = cargar_red(est, prob)
                 print(f"[OK] Red cargada con {len(red.nodos)} nodos.")
             except (FileNotFoundError, ValueError) as e:
                 print(f"[Error] {e}")
@@ -140,17 +140,17 @@ def menu(red: RedBayesiana) -> RedBayesiana:
 def main() -> None:
     if len(sys.argv) >= 3:
         ruta_estructura = sys.argv[1]
-        ruta_cpts = sys.argv[2]
+        ruta_probabilidades = sys.argv[2]
     else:
         # Ejemplo por defecto: Red de Métodos Probabilísticos vista en
         # clase (Rain -> Maintenance -> Train -> Appointment).
         base = os.path.join(os.path.dirname(__file__), "ejemplos")
         ruta_estructura = os.path.join(base, "clase_estructura.txt")
-        ruta_cpts = os.path.join(base, "clase_probabilidades.txt")
+        ruta_probabilidades = os.path.join(base, "clase_probabilidades.txt")
 
-    print(f"Cargando red desde:\n  {ruta_estructura}\n  {ruta_cpts}")
+    print(f"Cargando red desde:\n  {ruta_estructura}\n  {ruta_probabilidades}")
     try:
-        red = cargar_red(ruta_estructura, ruta_cpts)
+        red = cargar_red(ruta_estructura, ruta_probabilidades)
     except (FileNotFoundError, ValueError) as e:
         print(f"[Error] {e}")
         sys.exit(1)

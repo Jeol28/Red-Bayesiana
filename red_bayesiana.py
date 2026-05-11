@@ -93,7 +93,7 @@ class RedBayesiana:
         # Verificación de aciclicidad: si no hay orden topológico, hay ciclo.
         self.orden_topologico()
 
-    def cargar_cpts(self, ruta_archivo: str) -> None:
+    def cargar_probabilidades(self, ruta_archivo: str) -> None:
         """Carga las tablas de probabilidad condicional desde un archivo."""
         if not os.path.isfile(ruta_archivo):
             raise FileNotFoundError(f"Archivo de probabilidades no encontrado: {ruta_archivo}")
@@ -151,12 +151,12 @@ class RedBayesiana:
                 continue
 
             # ------------------------------------------------------ #
-            # Fila de CPT: "<vp1>, <vp2>, ... | v1=p1, v2=p2, ..."
+            # Fila de tabla: "<vp1>, <vp2>, ... | v1=p1, v2=p2, ..."
             # ------------------------------------------------------ #
             if "|" in linea:
                 if nodo_actual is None:
                     raise ValueError(
-                        f"Línea {nro}: fila de CPT sin un bloque NODO previo."
+                        f"Línea {nro}: fila de tabla de probabilidad sin un bloque NODO previo."
                     )
                 izq, der = linea.split("|", 1)
                 # Valores de los padres
@@ -219,16 +219,16 @@ class RedBayesiana:
             )
 
         # Validación final: cada nodo debe tener todas las combinaciones
-        # posibles de valores de sus padres definidas en la CPT.
-        self._validar_cpts_completas()
+        # posibles de valores de sus padres definidas en su tabla de probabilidad.
+        self._validar_probabilidades_completas()
 
-    def _validar_cpts_completas(self) -> None:
-        """Verifica que cada nodo tenga su CPT totalmente definida."""
+    def _validar_probabilidades_completas(self) -> None:
+        """Verifica que cada nodo tenga su tabla de probabilidad totalmente definida."""
         for nodo in self.nodos.values():
             for combo in self._combinaciones_padres(nodo):
-                if combo not in nodo.cpt:
+                if combo not in nodo.tabla:
                     raise ValueError(
-                        f"La CPT del nodo '{nodo.nombre}' no define la "
+                        f"La tabla de probabilidad del nodo '{nodo.nombre}' no define la "
                         f"combinación de padres {combo}."
                     )
 
@@ -300,7 +300,7 @@ class RedBayesiana:
             lineas.append(f"  - {nodo.nombre}  {pred}")
         return "\n".join(lineas)
 
-    def mostrar_cpts(self) -> str:
+    def mostrar_probabilidades(self) -> str:
         """Devuelve una descripción textual de todas las tablas de probabilidad de la red."""
         lineas: List[str] = []
         lineas.append("=== Tablas de Probabilidad Condicional ===")
@@ -321,6 +321,6 @@ class RedBayesiana:
 
             for combo in self._combinaciones_padres(nodo):
                 fila_padres = list(combo)
-                fila_probs = [f"{nodo.cpt[combo][v]:.4f}" for v in nodo.valores]
+                fila_probs = [f"{nodo.tabla[combo][v]:.4f}" for v in nodo.valores]
                 lineas.append("  " + " | ".join(fila_padres + fila_probs))
         return "\n".join(lineas)
