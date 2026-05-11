@@ -1,22 +1,22 @@
-NODO Robo
+NODO Robo valores=V, F
 | V=0.001, F=0.999
 
-NODO Terremoto
+NODO Terremoto valores=V, F
 | V=0.002, F=0.998
 
-NODO Alarma
+NODO Alarma valores=V, F
 PADRES Robo, Terremoto
 V, V | V=0.95,  F=0.05
 V, F | V=0.94,  F=0.06
 F, V | V=0.29,  F=0.71
 F, F | V=0.001, F=0.999
 
-NODO JuanLlama
+NODO JuanLlama valores=V, F
 PADRES Alarma
 V | V=0.90, F=0.10
 F | V=0.05, F=0.95
 
-NODO MariaLlama
+NODO MariaLlama valores=V, F
 PADRES Alarma
 V | V=0.70, F=0.30
 F | V=0.01, F=0.99

@@ -28,15 +28,9 @@ class Nodo:
         self.nombre: str = nombre
 
         """Lista de estados/valores que puede tomar la variable.
-        Si no se especifican, se irán deduciendo a partir de las filas
-        de la tabla de probabilidad durante la carga. Mantenerla vacía
-        evita contaminar dominios no binarios con valores por defecto."""
+        Siempre se declaran explícitamente en el archivo con 'valores='.
+        Las filas de la tabla de probabilidad deben usar solo estos valores."""
         self.valores: List[str] = list(valores) if valores is not None else []
-
-        """Bandera que indica si los valores fueron declarados explícitamente
-        por el usuario (vía 'valores=...'). En ese caso son inmutables
-        y se valida que la tabla de probabilidad solo use esos valores."""
-        self.dominio_explicito: bool = valores is not None
 
         """Lista de nodos padre. Se mantiene ordenada por orden de inserción
         porque la tabla de probabilidad depende del orden de los padres."""

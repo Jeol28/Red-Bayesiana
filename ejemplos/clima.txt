@@ -1,17 +1,17 @@
-NODO Nublado
+NODO Nublado valores=V, F
 | V=0.5, F=0.5
 
-NODO Lluvia
+NODO Lluvia valores=V, F
 PADRES Nublado
 V | V=0.80, F=0.20
 F | V=0.20, F=0.80
 
-NODO Aspersor
+NODO Aspersor valores=V, F
 PADRES Nublado
 V | V=0.10, F=0.90
 F | V=0.50, F=0.50
 
-NODO CespedMojado
+NODO CespedMojado valores=V, F
 PADRES Aspersor, Lluvia
 V, V | V=0.99, F=0.01
 V, F | V=0.90, F=0.10

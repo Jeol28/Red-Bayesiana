@@ -53,7 +53,6 @@ class RedBayesiana:
         elif valores is not None:
             nodo = self.nodos[nombre]
             nodo.valores = list(valores)
-            nodo.dominio_explicito = True
         return self.nodos[nombre]
 
     def agregar_arco(self, nombre_padre: str, nombre_hijo: str) -> None:
@@ -118,14 +117,15 @@ class RedBayesiana:
                         f"Línea {nro}: se esperaba el nombre del nodo después de 'NODO'."
                     )
                 resto = tokens_inicio[1].strip()
-                valores: List[str] | None = None
-                if "valores=" in resto.lower():
-                    idx = resto.lower().index("valores=")
-                    nombre_nodo = resto[:idx].strip()
-                    lista_valores = resto[idx + len("valores="):].strip()
-                    valores = [v.strip() for v in lista_valores.split(",") if v.strip()]
-                else:
-                    nombre_nodo = resto
+                if "valores=" not in resto.lower():
+                    raise ValueError(
+                        f"Línea {nro}: el nodo '{resto}' debe declarar sus valores "
+                        f"con 'valores=v1, v2, ...'."
+                    )
+                idx = resto.lower().index("valores=")
+                nombre_nodo = resto[:idx].strip()
+                lista_valores = resto[idx + len("valores="):].strip()
+                valores: List[str] = [v.strip() for v in lista_valores.split(",") if v.strip()]
                 nodo_actual = self.obtener_o_crear_nodo(nombre_nodo, valores)
                 padres_declarados = None
                 continue
@@ -178,18 +178,13 @@ class RedBayesiana:
                     val, prob = asignacion.split("=", 1)
                     distribucion[val.strip()] = float(prob.strip())
 
-                if nodo_actual.dominio_explicito:
-                    extras = set(distribucion.keys()) - set(nodo_actual.valores)
-                    if extras:
-                        raise ValueError(
-                            f"Línea {nro}: el nodo '{nodo_actual.nombre}' "
-                            f"tiene dominio explícito {nodo_actual.valores}, "
-                            f"pero se usaron valores no declarados: {sorted(extras)}."
-                        )
-                else:
-                    for v in distribucion.keys():
-                        if v not in nodo_actual.valores:
-                            nodo_actual.valores.append(v)
+                extras = set(distribucion.keys()) - set(nodo_actual.valores)
+                if extras:
+                    raise ValueError(
+                        f"Línea {nro}: el nodo '{nodo_actual.nombre}' "
+                        f"tiene dominio {nodo_actual.valores}, "
+                        f"pero se usaron valores no declarados: {sorted(extras)}."
+                    )
 
                 for padre, vp in zip(nodo_actual.padres, valores_padres):
                     if padre.valores and vp not in padre.valores:
