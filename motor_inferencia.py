@@ -1,7 +1,7 @@
 """
 Módulo motor_inferencia
 =======================
-Aquí vive el corazón del proyecto: dado un nodo que queremos consultar
+Dado un nodo que queremos consultar
 y los valores que ya conocemos (evidencia), calcula la probabilidad de
 cada posible valor de ese nodo.
 
