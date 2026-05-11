@@ -6,7 +6,7 @@ tablas de probabilidad de una Red Bayesiana desde archivos, mostrar la
 red en formato texto y realizar consultas de inferencia por enumeración.
 
 Uso:
-    python main.py [estructura.txt cpts.txt]
+    python main.py [estructura.txt probabilidades.txt]
 
 Si no se pasan argumentos, se utiliza el ejemplo de la Alarma incluido
 en la carpeta 'ejemplos/'. El programa entra en un menú interactivo
@@ -146,7 +146,7 @@ def main() -> None:
         # clase (Rain -> Maintenance -> Train -> Appointment).
         base = os.path.join(os.path.dirname(__file__), "ejemplos")
         ruta_estructura = os.path.join(base, "cs50_estructura.txt")
-        ruta_cpts = os.path.join(base, "cs50_cpts.txt")
+        ruta_cpts = os.path.join(base, "cs50_probabilidades.txt")
 
     print(f"Cargando red desde:\n  {ruta_estructura}\n  {ruta_cpts}")
     try:
