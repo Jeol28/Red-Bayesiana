@@ -17,7 +17,7 @@ inferencia exacta por enumeración sobre Redes Bayesianas discretas.
 ## Ejecución rápida
 
 ```bash
-# Menú interactivo con la red del curso (Rain → Train → Appointment)
+# Menú interactivo con la red de la clase (Rain → Train → Appointment)
 python main.py
 
 # Cargar cualquier otra red directamente

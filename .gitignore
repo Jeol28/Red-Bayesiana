@@ -1,16 +1,9 @@
 # Compilados de Python
 __pycache__/
 *.py[cod]
-
-# Entorno de Replit
 .pythonlibs/
 .local/
 .agents/
 .cache/
 .upm/
-
-# Imagen autogenerada por Replit (no forma parte del proyecto)
-generated-icon.png
-
-# Variables de entorno
-.env
+.replit
