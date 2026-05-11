@@ -21,8 +21,7 @@ from .arco import Arco
 class RedBayesiana:
     """Grafo que modela una Red Bayesiana."""
 
-    def __init__(self, nombre: str = "RedBayesiana"):
-        self.nombre: str = nombre
+    def __init__(self):
         # Diccionario de nodos por nombre, para acceso O(1).
         self.nodos: Dict[str, Nodo] = {}
         # Lista de arcos de la red.
@@ -277,7 +276,7 @@ class RedBayesiana:
     def mostrar_estructura(self) -> str:
         """Devuelve una descripción textual de la estructura de la red."""
         lineas: List[str] = []
-        lineas.append(f"=== Estructura de la red '{self.nombre}' ===")
+        lineas.append(f"=== Estructura de la red ===")
         lineas.append(f"Nodos ({len(self.nodos)}): "
                       + ", ".join(sorted(self.nodos.keys())))
         lineas.append(f"Arcos ({len(self.arcos)}):")
@@ -297,7 +296,7 @@ class RedBayesiana:
     def mostrar_cpts(self) -> str:
         """Devuelve una descripción textual de todas las CPTs de la red."""
         lineas: List[str] = []
-        lineas.append(f"=== Tablas de Probabilidad Condicional ({self.nombre}) ===")
+        lineas.append(f"=== Tablas de Probabilidad Condicional ===")
         for nodo in self.orden_topologico():
             lineas.append("")
             cabecera = f"P({nodo.nombre}"

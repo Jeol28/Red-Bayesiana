@@ -29,9 +29,9 @@ from bayes_net import RedBayesiana, MotorInferencia
 # ---------------------------------------------------------------------- #
 # Carga de red
 # ---------------------------------------------------------------------- #
-def cargar_red(ruta_estructura: str, ruta_cpts: str, nombre: str = "Red") -> RedBayesiana:
+def cargar_red(ruta_estructura: str, ruta_cpts: str) -> RedBayesiana:
     """Crea una RedBayesiana y carga estructura + CPTs desde los archivos."""
-    red = RedBayesiana(nombre=nombre)
+    red = RedBayesiana()
     red.cargar_estructura(ruta_estructura)
     red.cargar_cpts(ruta_cpts)
     return red
@@ -101,10 +101,10 @@ def menu(red: RedBayesiana) -> RedBayesiana:
     """Bucle principal del menú interactivo."""
     while True:
         print("\n=========================================")
-        print(f"  Red activa: {red.nombre}")
+        print("  Motor de Inferencia por Enumeración")
         print("=========================================")
         print(" 1) Mostrar estructura de la red")
-        print(" 2) Mostrar tablas de probabilidad (CPTs)")
+        print(" 2) Mostrar tablas de probabilidad")
         print(" 3) Realizar inferencia por enumeración")
         print(" 4) Cargar otra red desde archivos")
         print(" 0) Salir")
@@ -121,10 +121,9 @@ def menu(red: RedBayesiana) -> RedBayesiana:
         elif opcion == "4":
             est = input("Ruta del archivo de estructura> ").strip()
             cpt = input("Ruta del archivo de CPTs> ").strip()
-            nombre = input("Nombre de la red (opcional)> ").strip() or "Red"
             try:
-                red = cargar_red(est, cpt, nombre)
-                print(f"[OK] Red '{nombre}' cargada con {len(red.nodos)} nodos.")
+                red = cargar_red(est, cpt)
+                print(f"[OK] Red cargada con {len(red.nodos)} nodos.")
             except (FileNotFoundError, ValueError) as e:
                 print(f"[Error] {e}")
         elif opcion == "0":
@@ -141,24 +140,21 @@ def main() -> None:
     if len(sys.argv) >= 3:
         ruta_estructura = sys.argv[1]
         ruta_cpts = sys.argv[2]
-        nombre = sys.argv[3] if len(sys.argv) >= 4 else "Red"
     else:
         # Ejemplo por defecto: Red de Métodos Probabilísticos vista en
         # clase (Rain -> Maintenance -> Train -> Appointment).
         base = os.path.join(os.path.dirname(__file__), "ejemplos")
         ruta_estructura = os.path.join(base, "cs50_estructura.txt")
         ruta_cpts = os.path.join(base, "cs50_cpts.txt")
-        nombre = "MetodosProbabilisticos"
 
     print(f"Cargando red desde:\n  {ruta_estructura}\n  {ruta_cpts}")
     try:
-        red = cargar_red(ruta_estructura, ruta_cpts, nombre)
+        red = cargar_red(ruta_estructura, ruta_cpts)
     except (FileNotFoundError, ValueError) as e:
         print(f"[Error] {e}")
         sys.exit(1)
 
-    print(f"[OK] Red '{red.nombre}' cargada con {len(red.nodos)} nodos "
-          f"y {len(red.arcos)} arcos.")
+    print(f"[OK] Red cargada con {len(red.nodos)} nodos y {len(red.arcos)} arcos.")
     menu(red)
 
 
