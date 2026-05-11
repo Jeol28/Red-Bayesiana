@@ -2,78 +2,12 @@
 Módulo red_bayesiana
 ====================
 Define la clase RedBayesiana, que agrupa nodos y arcos formando un
-grafo dirigido acíclico (DAG). Provee métodos para:
+grafo. Provee métodos para:
 
 - cargar la estructura desde un archivo de texto,
 - cargar las tablas de probabilidad condicional desde otro archivo,
 - mostrar la estructura y las CPTs en formato texto,
 - obtener un orden topológico necesario para la inferencia.
-
-Formato del archivo de estructura
----------------------------------
-Cada línea no vacía y que no comience con '#' especifica una relación
-de dependencia entre dos nodos en la forma:
-
-    Padre -> Hijo
-
-También se admite el separador ',' por compatibilidad:
-
-    Padre, Hijo
-
-Los nodos raíz (sin padres) se pueden declarar opcionalmente con una
-línea que solo contenga el nombre del nodo. Cualquier nodo mencionado
-en una relación se crea automáticamente si no existe.
-
-Ejemplo:
-
-    # Estructura de la red de Alarma (Russell & Norvig)
-    Robo -> Alarma
-    Terremoto -> Alarma
-    Alarma -> JuanLlama
-    Alarma -> MariaLlama
-
-
-Formato del archivo de CPTs
----------------------------
-Se utiliza un formato por bloques, fácil de editar a mano. Cada bloque
-comienza con la palabra clave 'NODO' seguida del nombre del nodo, y
-opcionalmente la lista de valores que puede tomar. A continuación
-aparecen las filas de la tabla con los valores de los padres separados
-por '|' y la(s) probabilidad(es) del nodo.
-
-Sintaxis (las claves son insensibles a mayúsculas/minúsculas):
-
-    NODO <nombre> [valores=v1,v2,...]
-    PADRES <p1>, <p2>, ...        # opcional: solo informativo / validación
-    # Para nodos sin padres se omite el lado izquierdo del '|':
-    | <valor1>=<prob>, <valor2>=<prob>, ...
-    # Para nodos con padres:
-    <vp1>, <vp2>, ... | <valor1>=<prob>, <valor2>=<prob>, ...
-
-Ejemplo (siguiendo la red de Alarma con valores binarios V/F):
-
-    NODO Robo
-    | V=0.001, F=0.999
-
-    NODO Terremoto
-    | V=0.002, F=0.998
-
-    NODO Alarma
-    PADRES Robo, Terremoto
-    V, V | V=0.95,  F=0.05
-    V, F | V=0.94,  F=0.06
-    F, V | V=0.29,  F=0.71
-    F, F | V=0.001, F=0.999
-
-    NODO JuanLlama
-    PADRES Alarma
-    V | V=0.90, F=0.10
-    F | V=0.05, F=0.95
-
-    NODO MariaLlama
-    PADRES Alarma
-    V | V=0.70, F=0.30
-    F | V=0.01, F=0.99
 """
 
 from __future__ import annotations
@@ -85,7 +19,7 @@ from .arco import Arco
 
 
 class RedBayesiana:
-    """Grafo dirigido acíclico que modela una Red Bayesiana."""
+    """Grafo que modela una Red Bayesiana."""
 
     def __init__(self, nombre: str = "RedBayesiana"):
         self.nombre: str = nombre
@@ -125,7 +59,7 @@ class RedBayesiana:
     # Carga desde archivos
     # ------------------------------------------------------------------ #
     def cargar_estructura(self, ruta_archivo: str) -> None:
-        """Carga la estructura del DAG desde un archivo de texto."""
+        """Carga la estructura del grafo desde un archivo de texto."""
         if not os.path.isfile(ruta_archivo):
             raise FileNotFoundError(f"Archivo de estructura no encontrado: {ruta_archivo}")
 
@@ -333,7 +267,7 @@ class RedBayesiana:
 
         if len(orden) != len(self.nodos):
             raise ValueError(
-                "La red contiene un ciclo: no es un DAG válido."
+                "La red contiene un ciclo: no es un grafo acíclico dirigido válido."
             )
         return orden
 

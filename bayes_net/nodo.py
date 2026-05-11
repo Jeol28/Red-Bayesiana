@@ -14,22 +14,10 @@ Cada Nodo conoce:
 La CPT se almacena como un diccionario donde la clave es una tupla
 con los valores de los padres en el mismo orden que aparecen en
 self.padres, y el valor es otro diccionario {valor_nodo: probabilidad}.
-
-Ejemplo de CPT para un nodo "Alarma" con padres ("Robo", "Terremoto"):
-
-    {
-        ("V", "V"): {"V": 0.95, "F": 0.05},
-        ("V", "F"): {"V": 0.94, "F": 0.06},
-        ("F", "V"): {"V": 0.29, "F": 0.71},
-        ("F", "F"): {"V": 0.001, "F": 0.999},
-    }
-
-Para un nodo raíz (sin padres) la única clave es la tupla vacía ().
 """
 
 from __future__ import annotations
 from typing import Dict, List, Tuple
-
 
 class Nodo:
     """Representa una variable aleatoria discreta en una Red Bayesiana."""

@@ -92,42 +92,59 @@ permitiendo modificar las probabilidades editando un simple .txt.
 - La red debe ser un DAG (se ejecuta un orden topológico de Kahn que
   detecta ciclos).
 
-## 4. Algoritmo de Inferencia por Enumeración
+## 4. Algoritmo de Inferencia por Enumeración (versión iterativa)
 
-Se implementa el algoritmo clásico de Russell & Norvig
-(*"Artificial Intelligence: A Modern Approach"*, cap. 14):
+Se implementa una **enumeración iterativa directa**, equivalente al
+ENUMERATION-ASK clásico pero sin recursión. Se basa en la
+factorización de la red Bayesiana:
+
+    P(x1, ..., xn) = Π_i P(xi | padres(Xi))
+
+y en la fórmula de inferencia:
+
+    P(X | e) = α * Σ_y P(X, e, Y=y)
+
+donde `Y` son las variables ocultas (las que no son ni la consulta
+ni la evidencia).
+
+Pseudocódigo:
 
 ```
-ENUMERATION-ASK(X, e, bn):
-   Q(X) ← distribución sobre X, inicialmente vacía
-   para cada valor xi de X:
-       Q(xi) ← ENUMERATE-ALL(bn.vars, e ∪ {X=xi})
-   devolver normalizar(Q(X))
-
-ENUMERATE-ALL(vars, e):
-   si vars está vacía: devolver 1.0
-   Y ← primera variable de vars
-   si Y tiene valor y en e:
-       devolver P(y | padres(Y)) * ENUMERATE-ALL(rest(vars), e)
-   sino:
-       devolver Σ_y P(y | padres(Y)) * ENUMERATE-ALL(rest(vars), e ∪ {Y=y})
+INFERENCIA-POR-ENUMERACIÓN(X, e, red):
+   orden  ← orden topológico de la red
+   ocultas ← variables que no son X ni están en e
+   para cada valor x del dominio de X:
+       Q(x) ← 0
+       para cada combinación y del producto cartesiano de
+              los dominios de las variables ocultas:
+           a ← {X=x} ∪ e ∪ {Y=y}                   # asignación completa
+           término ← Π_{Xi en orden}  P(a[Xi] | padres(Xi) según a)
+           Q(x) ← Q(x) + término
+   devolver normalizar(Q)
 ```
 
-Donde `bn.vars` se obtiene en **orden topológico** para que cuando
-se necesite `P(Y | padres(Y))`, los valores de los padres ya estén
-asignados en `e`.
+Ventajas de este planteo respecto a la versión recursiva
+ENUMERATE-ALL:
+
+- **Cada iteración corresponde exactamente a un término del
+  sumatorio**, lo que hace la traza tabular y mucho más fácil de
+  auditar a mano.
+- **Sin profundidad de recursión** ni indentación creciente: el
+  control de flujo es plano.
+- **Mismo costo** computacional: O(d^n) en el peor caso, con
+  d = tamaño máximo de dominio y n = nº de variables ocultas.
 
 ### 4.1 Generación de la traza
 
-`MotorInferencia` acumula en `self.traza` líneas con la indentación
-adecuada para cada nivel recursivo. Cada paso muestra:
+`MotorInferencia` acumula en `self.traza`:
 
-- Si la variable es **evidencia** (multiplica directamente) o es
-  **oculta** (suma sobre sus valores).
-- El valor de `P(y | padres)` consultado en la CPT.
-- Los productos parciales y la sumatoria final.
-- Los valores no normalizados `Q(xi)`, el factor de normalización
-  `α` y la distribución posterior.
+- Las variables de consulta, evidencia y ocultas.
+- El número total de términos a sumar por cada valor de la consulta.
+- Para cada término: la combinación de variables ocultas, el producto
+  factorizado completo (`P(Rain=none) * P(Maintenance=yes | Rain=none) * ...`)
+  y su valor numérico.
+- La suma de los términos por cada valor de la consulta.
+- El factor de normalización `α` y la distribución posterior final.
 
 ## 5. Ejecución
 
