@@ -27,15 +27,6 @@ Algoritmo (forma iterativa):
             Q(x)          <- Q(x) + término
     devolver normalizar(Q)
 
-Este enfoque:
-- es plano y fácil de auditar (cada iteración corresponde a un
-  término del sumatorio),
-- produce un detalle tabular claro: una fila por término del
-  sumatorio,
-- evita la indentación creciente y la recursión.
-
-El costo computacional es O(d^n) en el peor caso, con
-d = tamaño máximo de dominio y n = nº de variables ocultas.
 """
 
 from __future__ import annotations
@@ -62,9 +53,7 @@ class MotorInferencia:
     # ------------------------------------------------------------------ #
     # API principal
     # ------------------------------------------------------------------ #
-    def consultar(
-        self, variable: str, evidencia: Dict[str, str]
-    ) -> Dict[str, float]:
+    def consultar(self, variable: str, evidencia: Dict[str, str]) -> Dict[str, float]:
         """
         Calcula P(variable | evidencia) y devuelve la distribución
         normalizada como un diccionario {valor: probabilidad}.
@@ -101,8 +90,12 @@ class MotorInferencia:
         # ---------------- Encabezado de detalle ----------------
         self.detalle = []
         self._escribir("=== Inferencia por Enumeración (iterativa) ===")
-        self._escribir(f"Variable de consulta : {variable}  (dominio={nodo_consulta.valores})")
-        self._escribir(f"Evidencia            : {evidencia if evidencia else '(ninguna)'}")
+        self._escribir(
+            f"Variable de consulta : {variable}  (dominio={nodo_consulta.valores})"
+        )
+        self._escribir(
+            f"Evidencia            : {evidencia if evidencia else '(ninguna)'}"
+        )
         if ocultas:
             self._escribir(
                 "Variables ocultas    : "
@@ -215,7 +208,8 @@ class MotorInferencia:
             # 3) Escribir el término.
             descripcion_combo = (
                 ", ".join(f"{n.nombre}={v}" for n, v in zip(ocultas, combo))
-                if ocultas else "(sin ocultas)"
+                if ocultas
+                else "(sin ocultas)"
             )
             self._escribir(f"  [{idx:>3}] {descripcion_combo}")
             self._escribir(f"        " + " * ".join(factores_str))
