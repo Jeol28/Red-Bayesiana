@@ -50,10 +50,13 @@ class MotorInferencia:
     """Motor de inferencia exacta por enumeración (versión iterativa)."""
 
     def __init__(self, red: RedBayesiana, generar_detalle: bool = True):
+        """Red Bayesiana sobre la que se realizan las consultas."""
         self.red: RedBayesiana = red
-        # Si es True, se acumulan líneas de detalle para mostrar el proceso.
+
+        """Si es True, se acumulan líneas de detalle para mostrar el proceso."""
         self.generar_detalle: bool = generar_detalle
-        # Cada llamada a consultar() reinicia el detalle.
+
+        """Líneas del detalle generado en la última llamada a consultar()."""
         self.detalle: List[str] = []
 
     # ------------------------------------------------------------------ #

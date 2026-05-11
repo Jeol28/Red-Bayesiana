@@ -23,14 +23,14 @@ from typing import Dict, List, Tuple
 class Nodo:
     """Representa una variable aleatoria discreta en una Red Bayesiana."""
 
-    def __init__(self, nombre: str, valores: List[str] | None = None):
+    def __init__(self, nombre: str, valores: List[str]):
         """Identificador único del nodo dentro de la red."""
         self.nombre: str = nombre
 
         """Lista de estados/valores que puede tomar la variable.
         Siempre se declaran explícitamente en el archivo con 'valores='.
         Las filas de la tabla de probabilidad deben usar solo estos valores."""
-        self.valores: List[str] = list(valores) if valores is not None else []
+        self.valores: List[str] = list(valores)
 
         """Lista de nodos padre. Se mantiene ordenada por orden de inserción
         porque la tabla de probabilidad depende del orden de los padres."""
