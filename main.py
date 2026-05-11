@@ -154,7 +154,7 @@ def main() -> None:
         print(f"[Error] {e}")
         sys.exit(1)
 
-    print(f"[OK] Red cargada con {len(red.nodos)} nodos y {len(red.arcos)} arcos.")
+    print(f"[OK] Red cargada con {len(red.nodos)} nodos y {red.contar_arcos()} arcos.")
     menu(red)
 
 
