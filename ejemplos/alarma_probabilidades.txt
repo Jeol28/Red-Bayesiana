@@ -1,10 +1,3 @@
-# Tablas de Probabilidad Condicional para la Red de la Alarma.
-# Valores binarios: V = Verdadero, F = Falso.
-# Sintaxis:
-#   NODO <nombre>           -> inicia un bloque de CPT
-#   PADRES <p1>, <p2>, ...  -> opcional, declara/valida los padres
-#   <vp1>, <vp2> | v1=p1, v2=p2   -> fila de la tabla
-
 NODO Robo
 | V=0.001, F=0.999
 

@@ -1,6 +1,3 @@
-# Estructura de la Red Bayesiana de la Alarma
-# (Ejemplo clásico de Russell & Norvig)
-# Sintaxis: <Padre> -> <Hijo>
 Robo -> Alarma
 Terremoto -> Alarma
 Alarma -> JuanLlama

@@ -1,6 +1,3 @@
-# CPTs para el ejemplo ternario (dominios NO binarios).
-# Demuestra que el motor funciona con cualquier número de valores por nodo.
-
 NODO Tiempo valores=Soleado, Nublado, Lluvioso
 | Soleado=0.5, Nublado=0.3, Lluvioso=0.2
 
