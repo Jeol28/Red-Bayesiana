@@ -1,32 +1,14 @@
 """
 Módulo motor_inferencia
 =======================
-Implementa el algoritmo de Inferencia por Enumeración para Redes
-Bayesianas usando una enumeración iterativa directa sobre el
-producto cartesiano de las variables ocultas.
+Aquí vive el corazón del proyecto: dado un nodo que queremos consultar
+y los valores que ya conocemos (evidencia), calcula la probabilidad de
+cada posible valor de ese nodo.
 
-Idea
-----
-Dada una variable de consulta X, una evidencia e y la red Bayesiana,
-queremos calcular:
-
-    P(X=x | e) = α * Σ_y  P(X=x, e, Y=y)
-
-donde Y son las variables ocultas y la probabilidad conjunta se
-factoriza usando la red:
-
-    P(x1,...,xn) = Π_i  P(xi | padres(Xi))
-
-Algoritmo (forma iterativa):
-
-    para cada valor x de X:
-        Q(x) <- 0
-        para cada combinación y de las variables ocultas:
-            asignación a <- {X=x} ∪ e ∪ {Y=y}
-            término       <- Π_i  P(a[Xi] | padres(Xi) según a)
-            Q(x)          <- Q(x) + término
-    devolver normalizar(Q)
-
+Para hacerlo recorre todas las combinaciones posibles de los nodos que
+no son ni la consulta ni la evidencia (los llamamos "ocultos"), calcula
+cuánto "pesa" cada combinación según las tablas de probabilidad, suma
+todo y al final normaliza para que los resultados sumen 1.
 """
 
 from __future__ import annotations
@@ -38,16 +20,16 @@ from red_bayesiana import RedBayesiana
 
 
 class MotorInferencia:
-    """Motor de inferencia exacta por enumeración (versión iterativa)."""
+    """Calcula probabilidades en una Red Bayesiana usando enumeración."""
 
     def __init__(self, red: RedBayesiana, generar_detalle: bool = True):
         """Red Bayesiana sobre la que se realizan las consultas."""
         self.red: RedBayesiana = red
 
-        """Si es True, se acumulan líneas de detalle para mostrar el proceso."""
+        """Si es True, guarda el paso a paso para que se pueda leer después."""
         self.generar_detalle: bool = generar_detalle
 
-        """Líneas del detalle generado en la última llamada a consultar()."""
+        """Líneas del paso a paso generado en la última consulta."""
         self.detalle: List[str] = []
 
     # ------------------------------------------------------------------ #
@@ -55,14 +37,15 @@ class MotorInferencia:
     # ------------------------------------------------------------------ #
     def consultar(self, variable: str, evidencia: Dict[str, str]) -> Dict[str, float]:
         """
-        Calcula P(variable | evidencia) y devuelve la distribución
-        normalizada como un diccionario {valor: probabilidad}.
+        Calcula P(variable | evidencia) y devuelve los resultados como
+        un diccionario {valor: probabilidad}.
 
         Parámetros:
-            variable:   nombre del nodo de consulta.
-            evidencia:  diccionario {nombre_nodo: valor_observado}.
+            variable:   nombre del nodo que queremos consultar.
+            evidencia:  valores que ya conocemos, en formato
+                        {nombre_nodo: valor_observado}.
         """
-        # ---------------- Validaciones básicas ----------------
+        # Verificar que la variable y la evidencia existen en la red.
         if variable not in self.red.nodos:
             raise KeyError(f"La variable de consulta '{variable}' no existe en la red.")
         if variable in evidencia:
@@ -80,14 +63,14 @@ class MotorInferencia:
                 )
 
         nodo_consulta = self.red.nodos[variable]
-        orden = self.red.orden_topologico()  # garantiza padres antes que hijos
+        orden = self.red.orden_topologico()  # padres siempre antes que hijos
 
-        # Identificar variables ocultas: ni la consulta ni la evidencia.
+        # Nodos ocultos: los que no son ni la consulta ni la evidencia.
         ocultas: List[Nodo] = [
             n for n in orden if n.nombre != variable and n.nombre not in evidencia
         ]
 
-        # ---------------- Encabezado de detalle ----------------
+        # Escribir el encabezado del detalle.
         self.detalle = []
         self._escribir("=== Inferencia por Enumeración (iterativa) ===")
         self._escribir(
@@ -111,8 +94,7 @@ class MotorInferencia:
         else:
             self._escribir("Variables ocultas    : (ninguna)")
 
-        # ---------------- Cálculo principal ----------------
-        # Q(x) sin normalizar, para cada valor x de la variable de consulta.
+        # Calcular el peso de cada valor posible de la variable de consulta.
         Q: Dict[str, float] = {}
         for valor_x in nodo_consulta.valores:
             self._escribir("")
@@ -126,7 +108,7 @@ class MotorInferencia:
             )
             self._escribir(f"  >> Q({variable}={valor_x}) = {Q[valor_x]:.10f}")
 
-        # ---------------- Normalización ----------------
+        # Normalizar para que los valores sumen exactamente 1.
         total = sum(Q.values())
         if total == 0:
             raise ZeroDivisionError(
@@ -146,11 +128,11 @@ class MotorInferencia:
         return distribucion
 
     def obtener_detalle(self) -> str:
-        """Devuelve el detalle acumulado de la última consulta."""
+        """Devuelve el paso a paso de la última consulta como texto."""
         return "\n".join(self.detalle)
 
     # ------------------------------------------------------------------ #
-    # Núcleo iterativo: suma de términos del sumatorio
+    # Suma de todos los términos para un valor fijo de la consulta
     # ------------------------------------------------------------------ #
     def _sumar_terminos(
         self,
@@ -161,34 +143,27 @@ class MotorInferencia:
         orden: List[Nodo],
     ) -> float:
         """
-        Suma todos los términos del sumatorio Σ_y P(X=x, e, Y=y),
-        recorriendo iterativamente el producto cartesiano de los
-        dominios de las variables ocultas.
-
-        Para cada combinación construye una asignación completa y
-        calcula el producto de las probabilidades condicionales de
-        cada nodo dadas las asignaciones a sus padres (factorización
-        de la red Bayesiana).
+        Para cada combinación posible de los nodos ocultos, arma una
+        asignación completa de la red y multiplica las probabilidades
+        de todos los nodos. Devuelve la suma de todos esos productos.
         """
-        # Combinaciones: lista de tuplas con un valor por cada oculta,
-        # en el mismo orden que 'ocultas'.
+        # Generar todas las combinaciones de valores de los nodos ocultos.
         if ocultas:
             dominios = [n.valores for n in ocultas]
             combinaciones = list(product(*dominios))
         else:
-            # Sin ocultas: una única "combinación vacía".
+            # Sin ocultos: hay una única combinación vacía.
             combinaciones = [tuple()]
 
         suma = 0.0
         for idx, combo in enumerate(combinaciones, start=1):
-            # 1) Construir la asignación completa de todas las variables.
+            # 1) Armar el "escenario": un valor para cada nodo de la red.
             asignacion: Dict[str, str] = {variable: valor_x}
             asignacion.update(evidencia)
             for nodo_oculta, val in zip(ocultas, combo):
                 asignacion[nodo_oculta.nombre] = val
 
-            # 2) Calcular el término conjunto como producto de factores.
-            #    Recorremos en orden topológico para una lectura clara.
+            # 2) Multiplicar las probabilidades de todos los nodos en ese escenario.
             factores_str: List[str] = []
             termino = 1.0
             for nodo in orden:
@@ -205,7 +180,7 @@ class MotorInferencia:
                     cond = ""
                 factores_str.append(f"P({nodo.nombre}={v}{cond})={p:.4f}")
 
-            # 3) Escribir el término.
+            # 3) Escribir el término en el detalle.
             descripcion_combo = (
                 ", ".join(f"{n.nombre}={v}" for n, v in zip(ocultas, combo))
                 if ocultas
@@ -225,6 +200,6 @@ class MotorInferencia:
     # Utilidad de escritura
     # ------------------------------------------------------------------ #
     def _escribir(self, mensaje: str) -> None:
-        """Agrega una línea al detalle si el detalle está habilitado."""
+        """Guarda una línea en el detalle si la opción está activada."""
         if self.generar_detalle:
             self.detalle.append(mensaje)
