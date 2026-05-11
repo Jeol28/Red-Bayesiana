@@ -49,20 +49,4 @@ V | V=0.9, F=0.1
 F | V=0.2, F=0.8
 ```
 
-## Uso programático
-
-```python
-from red_bayesiana import RedBayesiana
-from motor_inferencia import MotorInferencia
-
-red = RedBayesiana()
-red.cargar_red("ejemplos/alarma.txt")
-
-motor = MotorInferencia(red, generar_detalle=True)
-dist = motor.consultar("Robo", {"JuanLlama": "V", "MariaLlama": "V"})
-
-print(motor.obtener_detalle())   # detalle paso a paso
-print(dist)                      # {'V': 0.284172, 'F': 0.715828}
-```
-
 Documentación completa: [`DOCUMENTACION.md`](DOCUMENTACION.md)
