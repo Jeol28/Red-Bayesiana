@@ -15,10 +15,7 @@ inferencia exacta por enumeración sobre Redes Bayesianas discretas.
    - [RedBayesiana](#42-redbayesiana)
    - [MotorInferencia](#43-motorinferencia)
 5. [Uso desde la línea de comandos](#5-uso-desde-la-línea-de-comandos)
-6. [Uso programático](#6-uso-programático)
-7. [Redes de ejemplo](#7-redes-de-ejemplo)
-8. [Decisiones de diseño](#8-decisiones-de-diseño)
-9. [Restricciones y limitaciones](#9-restricciones-y-limitaciones)
+6. [Redes de ejemplo](#6-redes-de-ejemplo)
 
 ---
 
@@ -338,53 +335,7 @@ distribución posterior.
 
 ---
 
-## 6. Uso programático
-
-### Carga desde archivo y consulta
-
-```python
-from red_bayesiana import RedBayesiana
-from motor_inferencia import MotorInferencia
-
-red = RedBayesiana()
-red.cargar_red("ejemplos/alarma.txt")
-
-# Consulta sin detalle
-motor = MotorInferencia(red, generar_detalle=False)
-dist = motor.consultar("Robo", {"JuanLlama": "V", "MariaLlama": "V"})
-for valor, prob in dist.items():
-    print(f"P(Robo={valor} | ...) = {prob:.6f}")
-
-# Consulta con detalle paso a paso
-motor2 = MotorInferencia(red, generar_detalle=True)
-motor2.consultar("Alarma", {"Robo": "V"})
-print(motor2.obtener_detalle())
-```
-
-### Construcción manual de una red
-
-```python
-from red_bayesiana import RedBayesiana
-from motor_inferencia import MotorInferencia
-
-red = RedBayesiana()
-
-# Los padres deben crearse antes que sus hijos
-lluvia = red.crear_nodo("Lluvia", ["V", "F"])
-lluvia.set_probabilidad((), {"V": 0.3, "F": 0.7})
-
-paraguas = red.crear_nodo("Paraguas", ["V", "F"])
-red.agregar_arco("Lluvia", "Paraguas")
-paraguas.set_probabilidad(("V",), {"V": 0.9, "F": 0.1})
-paraguas.set_probabilidad(("F",), {"V": 0.2, "F": 0.8})
-
-motor = MotorInferencia(red, generar_detalle=False)
-print(motor.consultar("Paraguas", {"Lluvia": "V"}))
-```
-
----
-
-## 7. Redes de ejemplo
+## 6. Redes de ejemplo
 
 ### clase.txt — Red del curso
 
