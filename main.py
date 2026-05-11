@@ -1,14 +1,14 @@
 """
 main.py
 =======
-Punto de entrada de la aplicación. Permite cargar la estructura y las
-tablas de probabilidad de una Red Bayesiana desde archivos, mostrar la
-red en formato texto y realizar consultas de inferencia por enumeración.
+Punto de entrada de la aplicación. Permite cargar una Red Bayesiana
+desde un único archivo de texto, mostrar la red en formato texto y
+realizar consultas de inferencia por enumeración.
 
 Uso:
-    python main.py [estructura.txt probabilidades.txt]
+    python main.py [red.txt]
 
-Si no se pasan argumentos, se utiliza el ejemplo de clase incluido
+Si no se pasa argumento, se utiliza el ejemplo de clase incluido
 en la carpeta 'ejemplos/'. El programa entra en un menú interactivo
 donde el usuario puede:
 
@@ -30,11 +30,10 @@ from motor_inferencia import MotorInferencia
 # ---------------------------------------------------------------------- #
 # Carga de red
 # ---------------------------------------------------------------------- #
-def cargar_red(ruta_estructura: str, ruta_probabilidades: str) -> RedBayesiana:
-    """Crea una RedBayesiana y carga estructura + probabilidades desde los archivos."""
+def cargar_red(ruta: str) -> RedBayesiana:
+    """Crea una RedBayesiana y la carga desde un único archivo."""
     red = RedBayesiana()
-    red.cargar_estructura(ruta_estructura)
-    red.cargar_probabilidades(ruta_probabilidades)
+    red.cargar_red(ruta)
     return red
 
 
@@ -107,7 +106,7 @@ def menu(red: RedBayesiana) -> RedBayesiana:
         print(" 1) Mostrar estructura de la red")
         print(" 2) Mostrar tablas de probabilidad")
         print(" 3) Realizar inferencia por enumeración")
-        print(" 4) Cargar otra red desde archivos")
+        print(" 4) Cargar otra red desde archivo")
         print(" 0) Salir")
         opcion = input("Opción> ").strip()
 
@@ -120,10 +119,9 @@ def menu(red: RedBayesiana) -> RedBayesiana:
         elif opcion == "3":
             realizar_consulta(red)
         elif opcion == "4":
-            est = input("Ruta del archivo de estructura> ").strip()
-            prob = input("Ruta del archivo de probabilidades> ").strip()
+            ruta = input("Ruta del archivo de red> ").strip()
             try:
-                red = cargar_red(est, prob)
+                red = cargar_red(ruta)
                 print(f"[OK] Red cargada con {len(red.nodos)} nodos.")
             except (FileNotFoundError, ValueError) as e:
                 print(f"[Error] {e}")
@@ -138,19 +136,15 @@ def menu(red: RedBayesiana) -> RedBayesiana:
 # Entry point
 # ---------------------------------------------------------------------- #
 def main() -> None:
-    if len(sys.argv) >= 3:
-        ruta_estructura = sys.argv[1]
-        ruta_probabilidades = sys.argv[2]
+    if len(sys.argv) >= 2:
+        ruta = sys.argv[1]
     else:
-        # Ejemplo por defecto: Red de Métodos Probabilísticos vista en
-        # clase (Rain -> Maintenance -> Train -> Appointment).
         base = os.path.join(os.path.dirname(__file__), "ejemplos")
-        ruta_estructura = os.path.join(base, "clase_estructura.txt")
-        ruta_probabilidades = os.path.join(base, "clase_probabilidades.txt")
+        ruta = os.path.join(base, "clase.txt")
 
-    print(f"Cargando red desde:\n  {ruta_estructura}\n  {ruta_probabilidades}")
+    print(f"Cargando red desde: {ruta}")
     try:
-        red = cargar_red(ruta_estructura, ruta_probabilidades)
+        red = cargar_red(ruta)
     except (FileNotFoundError, ValueError) as e:
         print(f"[Error] {e}")
         sys.exit(1)

@@ -1,4 +1,0 @@
-Robo -> Alarma
-Terremoto -> Alarma
-Alarma -> JuanLlama
-Alarma -> MariaLlama

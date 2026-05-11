@@ -1,3 +1,5 @@
+Tiempo -> Trafico
+
 NODO Tiempo valores=Soleado, Nublado, Lluvioso
 | Soleado=0.5, Nublado=0.3, Lluvioso=0.2
 

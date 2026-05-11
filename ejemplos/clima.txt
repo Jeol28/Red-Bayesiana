@@ -1,3 +1,8 @@
+Nublado -> Lluvia
+Nublado -> Aspersor
+Lluvia -> CespedMojado
+Aspersor -> CespedMojado
+
 NODO Nublado
 | V=0.5, F=0.5
 

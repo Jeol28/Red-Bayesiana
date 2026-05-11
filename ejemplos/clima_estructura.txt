@@ -1,4 +1,0 @@
-Nublado -> Lluvia
-Nublado -> Aspersor
-Lluvia -> CespedMojado
-Aspersor -> CespedMojado
