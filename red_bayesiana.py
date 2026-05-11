@@ -16,12 +16,8 @@ asociado al arco en sí.
 
 Formato del archivo de red
 ---------------------------
-Un mismo archivo contiene primero los arcos y luego los bloques de
-probabilidad. Las líneas de arco usan '->' y pueden aparecer en
-cualquier parte del archivo fuera de un bloque NODO:
-
-    Rain -> Maintenance
-    Rain -> Train
+Cada nodo se declara una única vez con un bloque NODO. La estructura
+(quién es padre de quién) se declara dentro del mismo bloque con PADRES:
 
     NODO Rain valores=none, light, heavy
     | none=0.7, light=0.2, heavy=0.1
@@ -77,9 +73,9 @@ class RedBayesiana:
     def cargar_red(self, ruta_archivo: str) -> None:
         """Carga la red completa desde un único archivo de texto.
 
-        El archivo puede contener, en cualquier orden:
-        - Líneas de arco:  Padre -> Hijo
-        - Bloques NODO con sus filas de probabilidad.
+        Cada nodo se define con un bloque NODO. Sus padres se declaran
+        dentro del bloque con PADRES, lo que crea los arcos al mismo tiempo.
+        Cada nodo se crea una única vez cuando se encuentra su bloque.
         """
         if not os.path.isfile(ruta_archivo):
             raise FileNotFoundError(f"Archivo no encontrado: {ruta_archivo}")
