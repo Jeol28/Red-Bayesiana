@@ -1,4 +1,5 @@
-# Tablas de Probabilidad Condicional para la red de clase.
+# Tablas de Probabilidad Condicional para la red de clase (CS50 AI).
+# Dominios NO binarios para Rain y Train: se demuestra la genericidad.
 
 NODO Rain valores=none, light, heavy
 | none=0.7, light=0.2, heavy=0.1

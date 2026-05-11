@@ -104,7 +104,7 @@ def menu(red: RedBayesiana) -> RedBayesiana:
         print(f"  Red activa: {red.nombre}")
         print("=========================================")
         print(" 1) Mostrar estructura de la red")
-        print(" 2) Mostrar tablas de probabilidad")
+        print(" 2) Mostrar tablas de probabilidad (CPTs)")
         print(" 3) Realizar inferencia por enumeración")
         print(" 4) Cargar otra red desde archivos")
         print(" 0) Salir")
@@ -146,8 +146,8 @@ def main() -> None:
         # Ejemplo por defecto: Red de Métodos Probabilísticos vista en
         # clase (Rain -> Maintenance -> Train -> Appointment).
         base = os.path.join(os.path.dirname(__file__), "ejemplos")
-        ruta_estructura = os.path.join(base, "ejemplo_estructura.txt")
-        ruta_cpts = os.path.join(base, "ejemplo_probabilidades.txt")
+        ruta_estructura = os.path.join(base, "cs50_estructura.txt")
+        ruta_cpts = os.path.join(base, "cs50_cpts.txt")
         nombre = "MetodosProbabilisticos"
 
     print(f"Cargando red desde:\n  {ruta_estructura}\n  {ruta_cpts}")

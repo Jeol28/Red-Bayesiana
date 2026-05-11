@@ -1,0 +1,5 @@
+# Ejemplo con dominio NO binario, para validar la genericidad del motor.
+# Variables:
+#   Tiempo  (Soleado / Nublado / Lluvioso)
+#   Trafico (Bajo / Medio / Alto)  - depende del Tiempo
+Tiempo -> Trafico
