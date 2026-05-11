@@ -34,6 +34,8 @@ Este enfoque:
   sumatorio,
 - evita la indentación creciente y la recursión.
 
+El costo computacional es O(d^n) en el peor caso, con
+d = tamaño máximo de dominio y n = nº de variables ocultas.
 """
 
 from __future__ import annotations
