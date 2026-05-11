@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "saVvFi5f_lEBKyc_A_Z8h"
+uri = "file://Documentacion.md"
+type = "text"
+title = "Documentacion.md"
