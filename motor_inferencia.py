@@ -97,30 +97,30 @@ class MotorInferencia:
 
         # ---------------- Encabezado de detalle ----------------
         self.detalle = []
-        self._log("=== Inferencia por Enumeración (iterativa) ===")
-        self._log(f"Variable de consulta : {variable}  (dominio={nodo_consulta.valores})")
-        self._log(f"Evidencia            : {evidencia if evidencia else '(ninguna)'}")
+        self._escribir("=== Inferencia por Enumeración (iterativa) ===")
+        self._escribir(f"Variable de consulta : {variable}  (dominio={nodo_consulta.valores})")
+        self._escribir(f"Evidencia            : {evidencia if evidencia else '(ninguna)'}")
         if ocultas:
-            self._log(
+            self._escribir(
                 "Variables ocultas    : "
                 + ", ".join(f"{n.nombre} {n.valores}" for n in ocultas)
             )
             num_terminos = 1
             for n in ocultas:
                 num_terminos *= len(n.valores)
-            self._log(
+            self._escribir(
                 f"Términos a sumar por valor de '{variable}': {num_terminos} "
                 f"(producto de tamaños de dominio de las ocultas)"
             )
         else:
-            self._log("Variables ocultas    : (ninguna)")
+            self._escribir("Variables ocultas    : (ninguna)")
 
         # ---------------- Cálculo principal ----------------
         # Q(x) sin normalizar, para cada valor x de la variable de consulta.
         Q: Dict[str, float] = {}
         for valor_x in nodo_consulta.valores:
-            self._log("")
-            self._log(f"────── Calculando Q({variable}={valor_x}) ──────")
+            self._escribir("")
+            self._escribir(f"────── Calculando Q({variable}={valor_x}) ──────")
             Q[valor_x] = self._sumar_terminos(
                 variable=variable,
                 valor_x=valor_x,
@@ -128,7 +128,7 @@ class MotorInferencia:
                 ocultas=ocultas,
                 orden=orden,
             )
-            self._log(f"  >> Q({variable}={valor_x}) = {Q[valor_x]:.10f}")
+            self._escribir(f"  >> Q({variable}={valor_x}) = {Q[valor_x]:.10f}")
 
         # ---------------- Normalización ----------------
         total = sum(Q.values())
@@ -139,13 +139,13 @@ class MotorInferencia:
         alpha = 1.0 / total
         distribucion = {v: p * alpha for v, p in Q.items()}
 
-        self._log("")
-        self._log("────── Normalización ──────")
-        self._log(f"  Σ_x Q({variable}=x) = {total:.10f}")
-        self._log(f"  α = 1 / {total:.10f} = {alpha:.10f}")
-        self._log(f"Distribución posterior P({variable} | evidencia):")
+        self._escribir("")
+        self._escribir("────── Normalización ──────")
+        self._escribir(f"  Σ_x Q({variable}=x) = {total:.10f}")
+        self._escribir(f"  α = 1 / {total:.10f} = {alpha:.10f}")
+        self._escribir(f"Distribución posterior P({variable} | evidencia):")
         for v, p in distribucion.items():
-            self._log(f"  P({variable}={v} | e) = {p:.6f}")
+            self._escribir(f"  P({variable}={v} | e) = {p:.6f}")
 
         return distribucion
 
@@ -209,25 +209,25 @@ class MotorInferencia:
                     cond = ""
                 factores_str.append(f"P({nodo.nombre}={v}{cond})={p:.4f}")
 
-            # 3) Loguear el término.
+            # 3) Escribir el término.
             descripcion_combo = (
                 ", ".join(f"{n.nombre}={v}" for n, v in zip(ocultas, combo))
                 if ocultas else "(sin ocultas)"
             )
-            self._log(f"  [{idx:>3}] {descripcion_combo}")
-            self._log(f"        " + " * ".join(factores_str))
-            self._log(f"        = {termino:.10f}")
+            self._escribir(f"  [{idx:>3}] {descripcion_combo}")
+            self._escribir(f"        " + " * ".join(factores_str))
+            self._escribir(f"        = {termino:.10f}")
 
             suma += termino
 
         if ocultas:
-            self._log(f"        Σ términos = {suma:.10f}")
+            self._escribir(f"        Σ términos = {suma:.10f}")
         return suma
 
     # ------------------------------------------------------------------ #
-    # Utilidad de logging
+    # Utilidad de escritura
     # ------------------------------------------------------------------ #
-    def _log(self, mensaje: str) -> None:
+    def _escribir(self, mensaje: str) -> None:
         """Agrega una línea al detalle si el detalle está habilitado."""
         if self.generar_detalle:
             self.detalle.append(mensaje)
