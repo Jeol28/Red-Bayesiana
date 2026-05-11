@@ -10,7 +10,7 @@ inferencia exacta por enumeración sobre Redes Bayesianas discretas.
 1. [Estructura del proyecto](#1-estructura-del-proyecto)
 2. [Base teórica](#2-base-teórica)
 3. [Formato del archivo de red](#3-formato-del-archivo-de-red)
-4. [Clases y API](#4-clases-y-api)
+4. [Clases](#4-clases)
    - [Nodo](#41-nodo)
    - [RedBayesiana](#42-redbayesiana)
    - [MotorInferencia](#43-motorinferencia)
@@ -135,7 +135,7 @@ F | V=0.2, F=0.8
 
 ---
 
-## 4. Clases y API
+## 4. Clases
 
 ### 4.1 Nodo
 

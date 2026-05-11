@@ -51,7 +51,7 @@ class MotorInferencia:
         self.detalle: List[str] = []
 
     # ------------------------------------------------------------------ #
-    # API principal
+    # Método principal
     # ------------------------------------------------------------------ #
     def consultar(self, variable: str, evidencia: Dict[str, str]) -> Dict[str, float]:
         """
