@@ -499,14 +499,6 @@ El motor implementa la **enumeración iterativa** sobre el producto cartesiano d
      - Acumular: `Q(x) += t`.
 3. **Normalizar**: `α = 1 / Σ_x Q(x)`, devolver `{x: α·Q(x)}`.
 
-### Costo computacional
-
-```
-O(n · d^h)
-```
-
-donde `n` es el número de nodos, `d` el tamaño máximo de dominio y `h` el número de variables ocultas.
-
 ### Detalle paso a paso
 
 Con `generar_detalle=True`, cada término del sumatorio se escribe con:
