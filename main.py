@@ -14,7 +14,7 @@ donde el usuario puede:
 
   1) Mostrar la estructura de la red.
   2) Mostrar las tablas de probabilidad condicional.
-  3) Realizar una consulta P(X | evidencia) con traza completa.
+  3) Realizar una consulta P(X | evidencia) con detalle completo.
   4) Cargar otra red.
   0) Salir.
 """
@@ -79,15 +79,15 @@ def realizar_consulta(red: RedBayesiana) -> None:
         print(f"[Error] {e}")
         return
 
-    motor = MotorInferencia(red, generar_traza=True)
+    motor = MotorInferencia(red, generar_detalle=True)
     try:
         distribucion = motor.consultar(variable, evidencia)
     except (KeyError, ValueError, ZeroDivisionError) as e:
         print(f"[Error] {e}")
         return
 
-    print("\n--- TRAZA DE INFERENCIA ---")
-    print(motor.obtener_traza())
+    print("\n--- DETALLE DE INFERENCIA ---")
+    print(motor.obtener_detalle())
     print("\n--- RESULTADO ---")
     print(f"P({variable} | {evidencia}) =")
     for v, p in distribucion.items():

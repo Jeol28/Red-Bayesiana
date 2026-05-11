@@ -30,7 +30,7 @@ Algoritmo (forma iterativa):
 Este enfoque:
 - es plano y fácil de auditar (cada iteración corresponde a un
   término del sumatorio),
-- produce una traza tabular clara: una fila por término del
+- produce un detalle tabular claro: una fila por término del
   sumatorio,
 - evita la indentación creciente y la recursión.
 
@@ -49,12 +49,12 @@ from red_bayesiana import RedBayesiana
 class MotorInferencia:
     """Motor de inferencia exacta por enumeración (versión iterativa)."""
 
-    def __init__(self, red: RedBayesiana, generar_traza: bool = True):
+    def __init__(self, red: RedBayesiana, generar_detalle: bool = True):
         self.red: RedBayesiana = red
-        # Si es True, se acumulan líneas de traza para mostrar el proceso.
-        self.generar_traza: bool = generar_traza
-        # Cada llamada a consultar() reinicia la traza.
-        self.traza: List[str] = []
+        # Si es True, se acumulan líneas de detalle para mostrar el proceso.
+        self.generar_detalle: bool = generar_detalle
+        # Cada llamada a consultar() reinicia el detalle.
+        self.detalle: List[str] = []
 
     # ------------------------------------------------------------------ #
     # API principal
@@ -95,8 +95,8 @@ class MotorInferencia:
             n for n in orden if n.nombre != variable and n.nombre not in evidencia
         ]
 
-        # ---------------- Encabezado de traza ----------------
-        self.traza = []
+        # ---------------- Encabezado de detalle ----------------
+        self.detalle = []
         self._log("=== Inferencia por Enumeración (iterativa) ===")
         self._log(f"Variable de consulta : {variable}  (dominio={nodo_consulta.valores})")
         self._log(f"Evidencia            : {evidencia if evidencia else '(ninguna)'}")
@@ -149,9 +149,9 @@ class MotorInferencia:
 
         return distribucion
 
-    def obtener_traza(self) -> str:
-        """Devuelve la traza acumulada de la última consulta."""
-        return "\n".join(self.traza)
+    def obtener_detalle(self) -> str:
+        """Devuelve el detalle acumulado de la última consulta."""
+        return "\n".join(self.detalle)
 
     # ------------------------------------------------------------------ #
     # Núcleo iterativo: suma de términos del sumatorio
@@ -228,6 +228,6 @@ class MotorInferencia:
     # Utilidad de logging
     # ------------------------------------------------------------------ #
     def _log(self, mensaje: str) -> None:
-        """Agrega una línea a la traza si la traza está habilitada."""
-        if self.generar_traza:
-            self.traza.append(mensaje)
+        """Agrega una línea al detalle si el detalle está habilitado."""
+        if self.generar_detalle:
+            self.detalle.append(mensaje)
