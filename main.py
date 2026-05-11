@@ -145,8 +145,8 @@ def main() -> None:
         # Ejemplo por defecto: Red de Métodos Probabilísticos vista en
         # clase (Rain -> Maintenance -> Train -> Appointment).
         base = os.path.join(os.path.dirname(__file__), "ejemplos")
-        ruta_estructura = os.path.join(base, "cs50_estructura.txt")
-        ruta_cpts = os.path.join(base, "cs50_probabilidades.txt")
+        ruta_estructura = os.path.join(base, "clase_estructura.txt")
+        ruta_cpts = os.path.join(base, "clase_probabilidades.txt")
 
     print(f"Cargando red desde:\n  {ruta_estructura}\n  {ruta_cpts}")
     try:
