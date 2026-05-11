@@ -31,7 +31,7 @@ python main.py ejemplos/ternario.txt
 | Archivo              | Descripción |
 |----------------------|-------------|
 | `ejemplos/clase.txt` | Red del curso: Rain → Maintenance → Train → Appointment |
-| `ejemplos/alarma.txt`| Red clásica de Russell & Norvig (Robo, Terremoto, Alarma, vecinos) |
+| `ejemplos/alarma.txt`| Red de alarma: Robo, Terremoto, Alarma, JuanLlama, MariaLlama |
 | `ejemplos/clima.txt` | Nublado → Aspersor / Lluvia → CespedMojado |
 | `ejemplos/ternario.txt` | Dominios de 3 valores: Tiempo → Trafico |
 

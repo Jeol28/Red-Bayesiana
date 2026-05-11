@@ -32,7 +32,7 @@ inferencia exacta por enumeración sobre Redes Bayesianas discretas.
 ├── main.py               # Menú interactivo por consola
 └── ejemplos/
     ├── clase.txt         # Red del ejemplo del curso (Rain → Train → Appointment)
-    ├── alarma.txt        # Red clásica de alarma de Russell & Norvig
+    ├── alarma.txt        # Red clásica de alarma (Robo, Terremoto, Alarma, vecinos)
     ├── clima.txt         # Red de clima con causa común y convergencia
     └── ternario.txt      # Red con dominios ternarios (3 valores por nodo)
 ```
@@ -407,7 +407,7 @@ Rain (none, light, heavy)
 
 ---
 
-### alarma.txt — Red clásica de alarma (Russell & Norvig)
+### alarma.txt — Red de alarma
 
 ```
 Robo (V,F)    Terremoto (V,F)
