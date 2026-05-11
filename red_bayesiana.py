@@ -72,9 +72,10 @@ class RedBayesiana:
     def cargar_red(self, ruta_archivo: str) -> None:
         """Carga la red completa desde un único archivo de texto.
 
-        Cada nodo se define con un bloque NODO. Sus padres se declaran
-        dentro del bloque con PADRES, lo que crea los arcos al mismo tiempo.
-        Cada nodo se crea una única vez cuando se encuentra su bloque.
+        Cada nodo se define con un bloque NODO e incluye obligatoriamente
+        'valores='. Sus padres se declaran con PADRES dentro del mismo bloque,
+        lo que registra los arcos al mismo tiempo. Cada nodo se crea una
+        única vez cuando se encuentra su bloque.
         """
         if not os.path.isfile(ruta_archivo):
             raise FileNotFoundError(f"Archivo no encontrado: {ruta_archivo}")
@@ -88,21 +89,6 @@ class RedBayesiana:
         for nro, linea_cruda in enumerate(lineas, start=1):
             linea = linea_cruda.strip()
             if not linea or linea.startswith("#"):
-                continue
-
-            # ------------------------------------------------------ #
-            # Línea de arco: Padre -> Hijo
-            # ------------------------------------------------------ #
-            if "->" in linea:
-                nodo_actual = None
-                padres_declarados = None
-                partes = [p.strip() for p in linea.split("->")]
-                if len(partes) == 2 and all(partes):
-                    self.agregar_arco(partes[0], partes[1])
-                else:
-                    raise ValueError(
-                        f"Línea {nro}: arco no válido: '{linea_cruda.rstrip()}'"
-                    )
                 continue
 
             tokens_inicio = linea.split(None, 1)
